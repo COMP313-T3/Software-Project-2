@@ -5,7 +5,11 @@ import CompetitionHistoryPage from "./CompetitionHistoryPage.tsx";
 import { ApiError } from "../lib/apiClient.ts";
 import { liveUpdates } from "../test/liveUpdates.ts";
 import { type HistoryCollection, type HistoryDetail, type HistoryGateway } from "../lib/competitionHistory.ts";
+import { getFinalResults } from "../lib/finalResultsApi.ts";
+import { finalResultsFixture, installFakeCanvas } from "../test/finalResultsFixtures.ts";
 let role = "GYM_ADMIN";
+vi.mock("../lib/finalResultsApi.ts", async original => ({ ...await original<typeof import("../lib/finalResultsApi.ts")>(), getFinalResults: vi.fn() }));
+vi.mock("../lib/resultsAssets.ts", async original => ({ ...await original<typeof import("../lib/resultsAssets.ts")>(), loadLogo: vi.fn(async () => null), fontsReady: vi.fn(async () => undefined) }));
 vi.mock("../components/session/sessionContext.ts", () => ({ useSession: () => ({ user: { userId: "actor", role, email: "sample@example.com" } }) }));
 const id = "507f1f77bcf86cd799439011", otherId = "507f1f77bcf86cd799439012";
 const event = { competitionId: id, gymId: "gym", name: "Autumn Open", date: "2026-10-01", location: "Toronto" };
@@ -142,4 +146,22 @@ it("explains a missing statistics route without claiming all historical results 
   open(`/gym-admin/history/${id}`); await screen.findByRole("button", { name: "Retry statistics" });
   expect(screen.getByText("This competition or route is no longer available.")).toBeTruthy();
   expect(screen.getByRole("table")).toBeTruthy();
+});
+it("offers the final results of a past published competition for download, and says which file was downloaded", async () => {
+  installFakeCanvas();
+  vi.mocked(getFinalResults).mockResolvedValue(finalResultsFixture());
+  Object.assign(URL, { createObjectURL: vi.fn(() => "blob:results"), revokeObjectURL: vi.fn() });
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+  open(`/gym-admin/history/${id}`); await screen.findByRole("table");
+  fireEvent.click(within(screen.getByRole("navigation", { name: "This competition's other pages" })).getByRole("button", { name: "Download results" }));
+  const dialog = await screen.findByRole("dialog", { name: "Download final results" });
+  fireEvent.click(await within(dialog).findByRole("button", { name: "Download PDF" }));
+  expect(await screen.findByText("Results downloaded: brian-boulder-open-final-results.pdf")).toBeTruthy();
+  expect(getFinalResults).toHaveBeenCalledWith(id, expect.any(AbortSignal));
+  vi.restoreAllMocks();
+});
+it.each(["DRAFT", "CANCELLED"] as const)("has no final results to download for a %s competition", async status => {
+  vi.mocked(gateway.get).mockResolvedValue({ ...detail, competition: { ...event, status } });
+  open(`/gym-admin/history/${id}`); await screen.findByRole("table");
+  expect(screen.queryByRole("button", { name: "Download results" })).toBeNull();
 });
