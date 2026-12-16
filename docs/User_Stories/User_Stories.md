@@ -686,7 +686,38 @@ Competition History stores completed event information associated with the Gym A
 
 **Complexity/Effort Estimate:** Medium
 
-**Related Stories:** US-022, US-023
+**Related Stories:** US-022, US-023, US-037
+
+---
+
+#### US-037: Download Competition Ranking Results
+
+**User/Role:** Gym Administrator / Event Organizer (GYM_ADMIN)
+
+**Story Statement:**  
+As a Gym Administrator, I want to download the final competition ranking results in spreadsheet (CSV) and PDF formats or image format as well, so that I can review, share, print and keep records of the official competition results outside of TopSend.
+
+**Description:**  
+Once a competition has ended, its Gym Administrator can download the final rankings from the leaderboard or from the competition's page in Competition History. The file is made from the same official results and ranking rules as the final leaderboard, and downloading it changes nothing in TopSend.
+
+**Acceptance Criteria:**
+
+1. When a published competition has ended, its leaderboard and its page in Competition History offer Download results to the competition's Gym Administrators.
+2. The Gym Admin chooses the format: a PDF document, a spreadsheet (CSV), or an image (PNG).
+3. The Gym Admin chooses every division or one division, and sees a preview of the file before downloading it.
+4. The PDF is a print-ready results sheet on Letter pages, with each chosen division's positions, Climbers, and points, and, when chosen, their sends, flashes, and attempts to tops, and the competition's gym, date, times, address, and scoring format.
+5. The CSV has one row for each ranked Climber, with their division, position, name, and points, and, when chosen, their sends, flashes, and attempts to tops. It opens in Excel and Google Sheets.
+6. The image is a square 1080 by 1080 pixel picture of the top three Climbers in each chosen division, to share or post at the gym.
+7. The positions, shared places, and totals in every file are the ones on the final leaderboard.
+8. The file is named after the competition, such as fall-classic-2026-final-results.pdf, and the page says which file was downloaded.
+9. Before the competition ends, and for a draft or a cancelled competition, there are no final results to download, and the server refuses them too.
+10. Only the competition's own Gym Admins can download its results, and the files have no email addresses or account IDs.
+
+**Priority:** Medium
+
+**Complexity/Effort Estimate:** Medium
+
+**Related Stories:** US-020, US-024, US-032
 
 ---
 
@@ -865,7 +896,7 @@ My Events provides a list of competitions connected to the logged-in Climber's r
 
 **Complexity/Effort Estimate:** Medium
 
-**Related Stories:** US-029, US-031, US-032, US-033
+**Related Stories:** US-029, US-031, US-032, US-033, US-038
 
 ---
 
@@ -969,6 +1000,35 @@ The Climber AI Route Assistant uses available competition statistics, current of
 **Complexity/Effort Estimate:** Large
 
 **Related Stories:** US-022, US-023, US-031, US-032
+
+---
+
+#### US-038: Add My Events to Calendar
+
+**User/Role:** Climber (CLIMBER)
+
+**Story Statement:**  
+As a Climber, I want to add my registered competitions from My Events to my personal calendar, so that I can keep track of upcoming competitions, stay updated with their schedules and avoid missing events.
+
+**Description:**  
+Each upcoming competition in My Events can be added to Google Calendar, Apple Calendar, Outlook, or any calendar app that opens a calendar (.ics) file. The Climber can also add every upcoming competition at once, as a calendar file, or as a private calendar link that their calendar app follows, so it stays in sync with TopSend.
+
+**Acceptance Criteria:**
+
+1. Each upcoming competition in My Events, and its event page, has Add to calendar, with Google Calendar, Apple Calendar, Outlook, and a calendar file to download.
+2. The calendar entry has the competition's name, its date with its start and end time in Toronto time, the gym and its address, the Climber's registration status and division, and a link back to the event in TopSend.
+3. Add all to calendar adds every chosen upcoming competition at once, with reminders 1 day before, 2 hours before, both, or none.
+4. Add all to calendar can instead keep the Climber's calendar in sync: a private calendar link that the calendar app follows, so a new date, time, or place, a cancellation, or a new registration reaches the calendar by itself.
+5. Only the Climber sees their link, and it shows only their own competitions. They can replace it, which stops the old link, and it stops working if their account is deactivated.
+6. A competition that has ended, a draft, or a cancelled competition isn't offered to add. A cancelled competition already in a synced calendar is marked as cancelled there.
+7. The calendar file is named after the competition, and the page says which file was downloaded.
+8. Adding to a calendar works on desktop and mobile screen sizes.
+
+**Priority:** Medium
+
+**Complexity/Effort Estimate:** Medium
+
+**Related Stories:** US-028, US-029, US-030
 
 ---
 

@@ -7,9 +7,13 @@ import { ApiError } from "../lib/apiClient.ts";
 import { clearAppStorage } from "../lib/appStorage.ts";
 import * as sessionApi from "../lib/sessionApi.ts";
 import { boardFixture, BOARD_COMPETITION as id, BOARD_DIVISION as division } from "../test/leaderboardFixtures.ts";
+import { getFinalResults } from "../lib/finalResultsApi.ts";
+import { finalResultsFixture, installFakeCanvas } from "../test/finalResultsFixtures.ts";
 vi.mock("../lib/leaderboardFeed.ts", async original => ({ ...await original<typeof import("../lib/leaderboardFeed.ts")>(), followLeaderboard: vi.fn() }));
 vi.mock("../lib/climberAssistantApi.ts", async original => ({ ...await original<typeof import("../lib/climberAssistantApi.ts")>(), getClimberAssistant: vi.fn(() => new Promise(() => {})) }));
 vi.mock("../lib/routeAssistantApi.ts", async original => ({ ...await original<typeof import("../lib/routeAssistantApi.ts")>(), getRouteAssistant: vi.fn(() => new Promise(() => {})) }));
+vi.mock("../lib/finalResultsApi.ts", async original => ({ ...await original<typeof import("../lib/finalResultsApi.ts")>(), getFinalResults: vi.fn() }));
+vi.mock("../lib/resultsAssets.ts", async original => ({ ...await original<typeof import("../lib/resultsAssets.ts")>(), loadLogo: vi.fn(async () => null), fontsReady: vi.fn(async () => undefined) }));
 vi.mock("../lib/displaySettingsApi.ts", () => ({ displayGateway: { load: vi.fn(async (competitionId: string) => ({ competitionId, settings: { logo: null, background: null, sponsors: [] } })) }, getPublicDisplay: vi.fn(async (competitionId: string) => ({ competitionId, settings: { logo: null, background: null, sponsors: [] } })) }));
 let snapshot: LeaderboardState, update: (state: LeaderboardState) => void;
 const refresh = vi.fn(), reconnect = vi.fn(), close = vi.fn();
@@ -546,5 +550,46 @@ describe("AC-024 the final leaderboard, and the warnings before the end", () => 
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
 
     expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+});
+
+describe("US-037 Download results on the leaderboard", () => {
+  const ended = () => { const board = boardFixture(snapshot.board?.audience); return { ...board, competition: { ...board.competition, endTime: "16:00", endsAt: "2026-11-05T21:00:00.000Z", ended: true } }; };
+  beforeEach(() => {
+    installFakeCanvas();
+    vi.mocked(getFinalResults).mockReset().mockResolvedValue(finalResultsFixture());
+    Object.assign(URL, { createObjectURL: vi.fn(() => "blob:results"), revokeObjectURL: vi.fn() });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+  });
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it("offers a Gym Admin the download once the competition has ended, and not while it's on", async () => {
+    renderPage(); await ready();
+    expect(screen.queryByRole("button", { name: "Download results" })).toBeNull();
+    cleanup();
+    snapshot.board = ended();
+    renderPage(); await ready();
+    expect(screen.getByRole("button", { name: "Download results" })).toBeTruthy();
+    expect(screen.getByText("Save the final rankings as a PDF, a spreadsheet (CSV) or an image.")).toBeTruthy();
+  });
+
+  it("downloads the chosen file from the final results and says which file it was", async () => {
+    snapshot.board = ended();
+    renderPage(); await ready();
+    fireEvent.click(screen.getByRole("button", { name: "Download results" }));
+    const dialog = await screen.findByRole("dialog", { name: "Download final results" });
+    fireEvent.click(await within(dialog).findByRole("radio", { name: /Spreadsheet \(CSV\)/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Download CSV" }));
+    expect((await screen.findByText("Results downloaded: brian-boulder-open-final-results.csv")).getAttribute("role")).toBe("status");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(getFinalResults).toHaveBeenCalledWith(id, expect.any(AbortSignal));
+  });
+
+  it("doesn't offer it on a Climber's final leaderboard", async () => {
+    snapshot.board = { ...boardFixture("climber"), competition: { ...boardFixture("climber").competition, ended: true } };
+    vi.mocked(sessionApi.fetchCurrentUser).mockResolvedValue({ userId: "climber", email: "climber@example.com", role: "CLIMBER", session: { expiresIn: 3600, limitReached: false } });
+    renderPage(`/competitions/${id}/leaderboard`); await ready();
+    expect(screen.getByText("This competition is over. These are the final results.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Download results" })).toBeNull();
   });
 });

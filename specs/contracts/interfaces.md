@@ -1545,6 +1545,45 @@ Response:
 
 Errors: 401 without a login, and 403 `ROLE_FORBIDDEN` for any role but CLIMBER.
 
+#### GET /api/competitions/my-events/calendar-link
+
+The logged-in Climber's private calendar link (US-038), for Add all to calendar. It needs the access token of a CLIMBER, and it makes the link the first time it's asked for.
+
+Response:
+
+```json
+{ "path": "/api/calendar/{token}.ics" }
+```
+
+- The web app puts the path after the API's address and offers it as a `webcal://` link, which calendar apps follow, and as an `https://` link to paste into Google Calendar or Outlook.
+- The token is 32 base64url characters. It's the only thing the link needs, so it's never in any other answer.
+
+Errors: 401 without a login, and 403 `ROLE_FORBIDDEN` for any role but CLIMBER.
+
+#### POST /api/competitions/my-events/calendar-link
+
+Replaces the Climber's calendar link, with the same response as GET. The old link stops working at once, so a Climber who shared it by mistake can take it back. Nothing a page lists changes, so no page update is announced.
+
+#### GET /api/calendar/{token}.ics
+
+A Climber's competitions as an iCalendar file (RFC 5545), read by their calendar app or downloaded by the web app (US-038). It needs no login: the token is the key.
+
+Query:
+
+- `reminders`: optional, `1440`, `120`, or `1440,120`, the minutes before the start of each reminder.
+- `competitions`: optional, up to 50 competition IDs separated by commas, for a file of only those competitions. Without it, every competition the Climber registered for is in it.
+- `download`: optional, `1` to download the file, named after the competition when there's one, or `topsend-my-events.ics`.
+
+Response: `text/calendar; charset=utf-8`, with `Cache-Control: no-store`. Each competition the Climber registered for, unless it's a draft, is one event:
+
+- `UID` is the competition's, so a calendar updates the same event when the competition changes.
+- `DTSTART` and `DTEND` are its start and end, in UTC.
+- `SUMMARY` is its name, and a cancelled one starts with `Cancelled:` and has `STATUS:CANCELLED`.
+- `LOCATION` is the gym and its address, and `DESCRIPTION` has the registration status and division, and the link back to the event in the web app, which is also its `URL`.
+- Each reminder is a `VALARM`.
+
+Errors: 404 `CALENDAR_NOT_FOUND` for an unknown or replaced token, or a deactivated account, 400 `VALIDATION_ERROR` for an address or a query it can't read, and 429 `TOO_MANY_REQUESTS` after 600 requests an hour from one network.
+
 ### 1.12 Official result entry
 
 A Gym Administrator records and corrects official results in Result entry (US-019), and a Climber records their own on their scorecard (Section 1.13, US-031). TopSend calculates every score from the competition's scoring settings and the problem's point value (Section 1.9), so a client never sends one: a top scores the problem's points less `deductionPercent` of them for each failed attempt before it, a flash keeps the full points, and a problem not topped within `maxAttempts` scores 0.
@@ -1717,7 +1756,7 @@ Errors: those of PUT, and 404 `RESULT_NOT_FOUND` when there's no result.
 
 ### 1.13 Leaderboard and scorecard queries
 
-The leaderboards of a Climber, a Gym Administrator, and the public (US-020, US-032), and the Climber's scorecard (US-031), where the Climber also records their own results.
+The leaderboards of a Climber, a Gym Administrator, and the public (US-020, US-032), the Climber's scorecard (US-031), where the Climber also records their own results, and the final results a Gym Administrator downloads (US-037).
 
 Until a PUBLISHED competition's start (`startsAt`, Section 1.10), both routes below answer a Climber 409 `COMPETITION_NOT_STARTED`, after the checks that decide whether the Climber may see the competition at all:
 
@@ -1937,6 +1976,57 @@ The same standings for a GYM_ADMIN of the competition's gym (US-020), with `audi
 - The standings are there before the start and after the end too, since a Gym Administrator is never held back.
 
 Errors: 404 `COMPETITION_NOT_FOUND` for a competition of another gym, and 400 `VALIDATION_ERROR` for a `divisionId` from another competition.
+
+#### GET /api/gym-admin/competitions/{competitionId}/final-results
+
+A competition's final rankings, for a GYM_ADMIN of the competition's gym to download as a PDF, a CSV, or a PNG image (US-037). The standings are calculated from the official results by the same rules as the leaderboard, so the positions, shared places, and totals are the final leaderboard's. The web app makes the file in the browser, and nothing is saved.
+
+- It answers only once the competition is PUBLISHED and its end time has passed.
+- There are no account IDs, registration IDs, or email addresses in it: a downloaded file needs only names and results.
+- `startTime` is null for a competition saved before start times existed, and `scoring` is null when scoring was never configured.
+
+Response:
+
+```json
+{
+  "competition": {
+    "_id": "string",
+    "name": "string",
+    "date": "YYYY-MM-DD",
+    "startTime": "HH:mm | null",
+    "endTime": "HH:mm | null",
+    "endsAt": "ISO 8601",
+    "location": "string",
+    "gym": { "_id": "string", "name": "string" }
+  },
+  "scoring": { "deductionPercent": 10, "maxAttempts": 5, "label": "string" },
+  "tiebreakers": ["string"],
+  "routeCount": 12,
+  "divisions": [
+    {
+      "_id": "string",
+      "name": "Advanced",
+      "climberCount": 5,
+      "standings": [
+        {
+          "rank": 1,
+          "tied": false,
+          "climber": { "firstName": "string | null", "lastName": "string | null" },
+          "totalScore": 3970,
+          "sends": 12,
+          "flashes": 10,
+          "attemptsToTops": 15,
+          "problemsRecorded": 12
+        }
+      ]
+    }
+  ],
+  "lastResultAt": "ISO 8601 | null",
+  "generatedAt": "ISO 8601"
+}
+```
+
+Errors: 404 `COMPETITION_NOT_FOUND` for a competition of another gym, 409 `COMPETITION_NOT_ENDED` before the end time, with `details.endsAt`, and 409 `FINAL_RESULTS_UNAVAILABLE` for a draft or a cancelled competition.
 
 #### GET /api/leaderboards/{competitionId}
 

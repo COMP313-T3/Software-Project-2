@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { CLIMBER_ASSISTANT_QUESTIONS_PER_HOUR } from "../constants/climberRouteAssistant.js";
 import { ROLES } from "../constants/roles.js";
+import * as calendarController from "../controllers/calendarController.js";
 import { createClimberAssistantHandlers } from "../controllers/climberRouteAssistantController.js";
 import * as discoveryController from "../controllers/discoveryController.js";
 import * as displaySettingsController from "../controllers/displaySettingsController.js";
@@ -38,6 +39,8 @@ import { ownResultSchema, scorecardResultParamsSchema } from "../schemas/scoreca
  * GET /map: the same competitions as map pins, with the starting point (US-025 criterion 4, US-027).
  * GET /filters: the choices for the search filters and order (US-025 criteria 3 and 6, US-026).
  * GET /my-events: the logged-in Climber's registrations and competitions (US-030).
+ * GET /my-events/calendar-link: their private calendar link, made the first time, and POST
+ *   /my-events/calendar-link: a new one, which stops the old one (US-038).
  * POST /:competitionId/registrations: registers the Climber in one of its divisions (US-028).
  * GET /:competitionId/registration: the Climber's own registration status for it (US-029).
  * GET /:competitionId/leaderboard: its live standings, with the Climber's own place, for a
@@ -91,6 +94,8 @@ export function createCompetitionRoutes({ auth, googleMapsServerKey = "", routeA
   );
   router.get("/filters", discoveryController.getDiscoveryOptions);
   router.get("/my-events", listMyEvents);
+  router.get("/my-events/calendar-link", calendarController.getCalendarLink);
+  router.post("/my-events/calendar-link", calendarController.replaceCalendarLink);
   router.post(
     "/:competitionId/registrations",
     validateParams(competitionIdParamsSchema),

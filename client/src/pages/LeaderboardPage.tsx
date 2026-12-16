@@ -8,6 +8,7 @@ import { useSession } from "../components/session/sessionContext.ts";
 import { useLeaderboard } from "../components/leaderboard/useLeaderboard.ts";
 import EndCountdown from "../components/competition/EndCountdown.tsx";
 import EndWarning from "../components/competition/EndWarning.tsx";
+import DownloadResults from "../components/leaderboard/DownloadResults.tsx";
 import { NotStartedYet } from "../components/competition/StartCountdown.tsx";
 import LeaderboardAppearance from "../components/leaderboard/LeaderboardAppearance.tsx";
 import MyStanding from "../components/leaderboard/MyStanding.tsx";
@@ -84,6 +85,8 @@ function LeaderboardWorkspace({ competitionId, audience, returnTo, onFinal }: { 
           <option value="">All divisions</option>{divisionId && !selected && <option value={divisionId} disabled>Unavailable division</option>}{board.divisions.map(division => <option key={division._id} value={division._id}>{division.name}</option>)}</select></div>
           : own && <p className={styles.ownDivision}><span>{board.myEntry ? "Your division" : "The division you registered for"}</span><strong>{own.name}</strong></p>}
           <p className={styles.help}>Ranked within each division. {board.scoring?.label ?? "Scoring is not configured yet."}</p></div>
+        {/* An ended competition's Gym Admin can download its final rankings (US-037). */}
+        {audience === "manage" && finished(board.competition) && <DownloadResults competitionId={competitionId} />}
         {audience === "manage" && <p className={styles.help}>{board.competition.publicLeaderboard ? <Link to={`/leaderboards/${encodeURIComponent(competitionId)}`}>Open public leaderboard</Link> : "Public leaderboard viewing is off."}</p>}
         <p className={styles.timestamp}>Standings loaded: {formatTorontoDateTime(board.generatedAt)}{board.lastResultAt ? ` · Last official result: ${formatTorontoDateTime(board.lastResultAt)}` : final ? " · No official results were recorded" : " · No official results recorded yet"}</p>
       </section>

@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import AppLayout from "../components/layout/AppLayout.tsx";
 import AccessRequired from "../components/layout/AccessRequired.tsx";
+import { DownloadedNotice, DownloadResultsLink } from "../components/leaderboard/DownloadResults.tsx";
+import DownloadResultsDialog from "../components/leaderboard/DownloadResultsDialog.tsx";
 import { useLiveReload } from "../components/common/useLiveReload.ts";
 import { useSession } from "../components/session/sessionContext.ts";
 import { ApiError } from "../lib/apiClient.ts";
@@ -111,10 +113,16 @@ function HistoryList({ scope }: { scope: HistoryCollection }) {
 function HistoricalResults({ detail, gymName, gateway, revision }: { detail: HistoryDetail; gymName: string; gateway: HistoryGateway; revision: number }) {
   const { competition, results, routes } = detail;
   const [params, setParams] = useSearchParams();
+  const [downloading, setDownloading] = useState(false);
+  const [downloaded, setDownloaded] = useState("");
   function move(page: number) { const next = new URLSearchParams(params); next.set("resultsPage", String(page)); setParams(next); }
   return <>
     <header className={`${styles.panel} ${styles.context}`}><p className={styles.eyebrow}>Previous competition <Status value={competition.status} /></p><h2>{competition.name}</h2><p className={styles.muted}>{formatCalendarDate(competition.date)} · {gymName} · {competition.location}</p><p>Saved results and route statistics · Read only</p>
-      <nav aria-label="This competition's other pages" className={styles.links}><Link to={`/gym-admin/competitions/${competition.competitionId}/leaderboard`}>Final leaderboard</Link><Link to={`/gym-admin/competitions/${competition.competitionId}/statistics`}>Route statistics and AI Route Assistant</Link></nav></header>
+      <nav aria-label="This competition's other pages" className={styles.links}><Link to={`/gym-admin/competitions/${competition.competitionId}/leaderboard`}>Final leaderboard</Link><Link to={`/gym-admin/competitions/${competition.competitionId}/statistics`}>Route statistics and AI Route Assistant</Link>
+        {/* A past published competition has final results to download (US-037). */}
+        {(competition.status ?? "PUBLISHED") === "PUBLISHED" && <DownloadResultsLink onOpen={() => setDownloading(true)} />}</nav>
+      <DownloadedNotice fileName={downloaded} />
+      {downloading && <DownloadResultsDialog competitionId={competition.competitionId} onClose={() => setDownloading(false)} onDownloaded={fileName => { setDownloaded(fileName); setDownloading(false); }} />}</header>
     <section aria-labelledby="history-results-heading"><h2 id="history-results-heading" className={styles.sectionTitle}>Saved results</h2>
       {results && results.length > 0 && detail.resultsPage && <p className={styles.resultRange}>Showing {(detail.resultsPage.page - 1) * detail.resultsPage.limit + 1}–{(detail.resultsPage.page - 1) * detail.resultsPage.limit + results.length} of {detail.resultsPage.total} official result records</p>}
       {results === null ? <Notice title="Results unavailable">No saved result information is available for this competition.</Notice> : !results.length ? detail.resultsPage && detail.resultsPage.page > 1 ? <Notice title="No results on this page"><button type="button" onClick={() => move(1)}>Go to first results page</button></Notice> : <Notice title="No saved results">This competition has no saved official result records.</Notice> : <div className={styles.tableWrap} role="region" aria-label="Saved official results" tabIndex={0}><table><caption>Official result records for {competition.name}</caption><thead><tr><th scope="col">Climber</th><th scope="col">Boulder problem</th><th scope="col">Attempts</th><th scope="col">Sent</th><th scope="col">Flash</th><th scope="col">Score</th></tr></thead><tbody>{results.map(result => {
