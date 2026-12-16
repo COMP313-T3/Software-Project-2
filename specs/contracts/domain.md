@@ -408,6 +408,7 @@ interface LoginThrottle {
 - A Climber's current location is only used for the competition search that asks for it. It's never stored, so it isn't part of any entity.
 - Before a competition's start time, a Climber sees a countdown to it, and only their registration status. The server applies the same rule to every request and live connection. While the competition is on, a Climber sees a countdown to its end time, when their scoring closes. They're warned 15 minutes and 5 minutes before it, and at the end time their scorecard closes for good and they see the final leaderboard.
 - The AI Route Assistant is a chatbot inside the scorecard, leaderboard, Route statistics, and Result entry pages. It receives the least data a page's questions need, taken from the entities above after the role and access check, and it never receives a name, an email, an ID, a credential, or anything from another gym. Its conversations are not stored, so they aren't part of any entity.
+- A competition's final results can be downloaded by its Gym Administrators from its end time (US-037). The file is made from the same standings as the leaderboard, so a download is never stored and never changes an official result.
 
 ## 5. Key domain decisions
 

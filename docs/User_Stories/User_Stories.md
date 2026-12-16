@@ -686,7 +686,38 @@ Competition History stores completed event information associated with the Gym A
 
 **Complexity/Effort Estimate:** Medium
 
-**Related Stories:** US-022, US-023
+**Related Stories:** US-022, US-023, US-037
+
+---
+
+#### US-037: Download Competition Ranking Results
+
+**User/Role:** Gym Administrator / Event Organizer (GYM_ADMIN)
+
+**Story Statement:**  
+As a Gym Administrator, I want to download the final competition ranking results in spreadsheet (CSV) and PDF formats or image format as well, so that I can review, share, print and keep records of the official competition results outside of TopSend.
+
+**Description:**  
+Once a competition has ended, its Gym Administrator can download the final rankings from the leaderboard or from the competition's page in Competition History. The file is made from the same official results and ranking rules as the final leaderboard, and downloading it changes nothing in TopSend.
+
+**Acceptance Criteria:**
+
+1. When a published competition has ended, its leaderboard and its page in Competition History offer Download results to the competition's Gym Administrators.
+2. The Gym Admin chooses the format: a PDF document, a spreadsheet (CSV), or an image (PNG).
+3. The Gym Admin chooses every division or one division, and sees a preview of the file before downloading it.
+4. The PDF is a print-ready results sheet on Letter pages, with each chosen division's positions, Climbers, and points, and, when chosen, their sends, flashes, and attempts to tops, and the competition's gym, date, times, address, and scoring format.
+5. The CSV has one row for each ranked Climber, with their division, position, name, and points, and, when chosen, their sends, flashes, and attempts to tops. It opens in Excel and Google Sheets.
+6. The image is a square 1080 by 1080 pixel picture of the top three Climbers in each chosen division, to share or post at the gym.
+7. The positions, shared places, and totals in every file are the ones on the final leaderboard.
+8. The file is named after the competition, such as fall-classic-2026-final-results.pdf, and the page says which file was downloaded.
+9. Before the competition ends, and for a draft or a cancelled competition, there are no final results to download, and the server refuses them too.
+10. Only the competition's own Gym Admins can download its results, and the files have no email addresses or account IDs.
+
+**Priority:** Medium
+
+**Complexity/Effort Estimate:** Medium
+
+**Related Stories:** US-020, US-024, US-032
 
 ---
 

@@ -1717,7 +1717,7 @@ Errors: those of PUT, and 404 `RESULT_NOT_FOUND` when there's no result.
 
 ### 1.13 Leaderboard and scorecard queries
 
-The leaderboards of a Climber, a Gym Administrator, and the public (US-020, US-032), and the Climber's scorecard (US-031), where the Climber also records their own results.
+The leaderboards of a Climber, a Gym Administrator, and the public (US-020, US-032), the Climber's scorecard (US-031), where the Climber also records their own results, and the final results a Gym Administrator downloads (US-037).
 
 Until a PUBLISHED competition's start (`startsAt`, Section 1.10), both routes below answer a Climber 409 `COMPETITION_NOT_STARTED`, after the checks that decide whether the Climber may see the competition at all:
 
@@ -1937,6 +1937,57 @@ The same standings for a GYM_ADMIN of the competition's gym (US-020), with `audi
 - The standings are there before the start and after the end too, since a Gym Administrator is never held back.
 
 Errors: 404 `COMPETITION_NOT_FOUND` for a competition of another gym, and 400 `VALIDATION_ERROR` for a `divisionId` from another competition.
+
+#### GET /api/gym-admin/competitions/{competitionId}/final-results
+
+A competition's final rankings, for a GYM_ADMIN of the competition's gym to download as a PDF, a CSV, or a PNG image (US-037). The standings are calculated from the official results by the same rules as the leaderboard, so the positions, shared places, and totals are the final leaderboard's. The web app makes the file in the browser, and nothing is saved.
+
+- It answers only once the competition is PUBLISHED and its end time has passed.
+- There are no account IDs, registration IDs, or email addresses in it: a downloaded file needs only names and results.
+- `startTime` is null for a competition saved before start times existed, and `scoring` is null when scoring was never configured.
+
+Response:
+
+```json
+{
+  "competition": {
+    "_id": "string",
+    "name": "string",
+    "date": "YYYY-MM-DD",
+    "startTime": "HH:mm | null",
+    "endTime": "HH:mm | null",
+    "endsAt": "ISO 8601",
+    "location": "string",
+    "gym": { "_id": "string", "name": "string" }
+  },
+  "scoring": { "deductionPercent": 10, "maxAttempts": 5, "label": "string" },
+  "tiebreakers": ["string"],
+  "routeCount": 12,
+  "divisions": [
+    {
+      "_id": "string",
+      "name": "Advanced",
+      "climberCount": 5,
+      "standings": [
+        {
+          "rank": 1,
+          "tied": false,
+          "climber": { "firstName": "string | null", "lastName": "string | null" },
+          "totalScore": 3970,
+          "sends": 12,
+          "flashes": 10,
+          "attemptsToTops": 15,
+          "problemsRecorded": 12
+        }
+      ]
+    }
+  ],
+  "lastResultAt": "ISO 8601 | null",
+  "generatedAt": "ISO 8601"
+}
+```
+
+Errors: 404 `COMPETITION_NOT_FOUND` for a competition of another gym, 409 `COMPETITION_NOT_ENDED` before the end time, with `details.endsAt`, and 409 `FINAL_RESULTS_UNAVAILABLE` for a draft or a cancelled competition.
 
 #### GET /api/leaderboards/{competitionId}
 
