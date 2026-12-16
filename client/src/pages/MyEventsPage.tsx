@@ -5,9 +5,12 @@ import EndWarning from "../components/competition/EndWarning.tsx";
 import StartCountdown from "../components/competition/StartCountdown.tsx";
 import AppLayout from "../components/layout/AppLayout.tsx";
 import AccessRequired from "../components/layout/AccessRequired.tsx";
+import AddToCalendar from "../components/events/AddToCalendar.tsx";
+import CalendarDialog from "../components/events/CalendarDialog.tsx";
 import { useLiveReload } from "../components/common/useLiveReload.ts";
 import { useSession } from "../components/session/sessionContext.ts";
 import { ApiError } from "../lib/apiClient.ts";
+import { canAddToCalendar } from "../lib/calendarApi.ts";
 import { awaitingStart, finished, underway } from "../lib/competitionStart.ts";
 import { PAGE_TOPIC } from "../lib/liveChanges.ts";
 import { getMyEvents, myEventsProblem, type MyEvent } from "../lib/myEventsApi.ts";
@@ -35,6 +38,8 @@ function EventsWorkspace({ id, tool }: { id: string; tool?: EventTool }) {
   const [read, setRead] = useState<{ revision: number; events: MyEvent[] | null; error: unknown }>({ revision: -1, events: null, error: null });
   const [opened, setOpened] = useState(false);
   const [ended, setEnded] = useState(false);
+  const [calendarMessage, setCalendarMessage] = useState<{ text: string; problem: boolean } | null>(null);
+  const [addingAll, setAddingAll] = useState(false);
   const recheck = useRef<AbortController | null>(null);
   const liveRead = useRef<AbortController | null>(null);
   const loading = read.revision !== revision;
@@ -46,6 +51,8 @@ function EventsWorkspace({ id, tool }: { id: string; tool?: EventTool }) {
     return () => { controller.abort(); recheck.current?.abort(); liveRead.current?.abort(); };
   }, [revision]);
   const events = loading ? [] : read.events ?? [];
+  const upcoming = events.filter(canAddToCalendar);
+  const showCalendarMessage = (text: string, problem = false) => setCalendarMessage({ text, problem });
   const selected = events.find(event => event.competition._id.toLowerCase() === id.toLowerCase());
   const waiting = selected ? awaitingStart(selected.competition) : false;
   const over = selected ? finished(selected.competition) : false;
@@ -129,7 +136,9 @@ function EventsWorkspace({ id, tool }: { id: string; tool?: EventTool }) {
         <section className={`${workspace.panel} ${styles.tools}`} aria-labelledby="event-tools"><h2 id="event-tools">Event tools</h2>
           <div className={styles.actions}><Link className={workspace.secondary} to={`${path}/registration${search}`}>Registration status</Link>
             {selected.competition.status !== "DRAFT" && !over && (waiting ? <button type="button" className={workspace.secondary} disabled aria-describedby="event-tools-locked">My scorecard</button> : <Link className={workspace.secondary} to={`${path}/scorecard${search}`}>My scorecard</Link>)}
-            {selected.competition.status !== "DRAFT" && (waiting ? <button type="button" className={workspace.secondary} disabled aria-describedby="event-tools-locked">Live leaderboard</button> : <Link className={workspace.primary} to={`${path}/leaderboard${search}`}>{over ? "Final leaderboard" : "Live leaderboard"}</Link>)}</div>
+            {selected.competition.status !== "DRAFT" && (waiting ? <button type="button" className={workspace.secondary} disabled aria-describedby="event-tools-locked">Live leaderboard</button> : <Link className={workspace.primary} to={`${path}/leaderboard${search}`}>{over ? "Final leaderboard" : "Live leaderboard"}</Link>)}
+            {canAddToCalendar(selected) && <AddToCalendar event={selected} onMessage={showCalendarMessage} />}</div>
+          <CalendarNotice message={calendarMessage} />
           {waiting && <p id="event-tools-locked" className={styles.locked}>Your scorecard and the live leaderboard open when the competition starts. Until then you can check your registration status.</p>}
           {over && <p className={styles.locked}>This competition is over, so your scorecard is closed. Your final place is on the final leaderboard.</p>}
           {!waiting && selected.competition.status !== "DRAFT" && <p className={styles.muted}>For advice from the AI Route Assistant, open {over ? "the final leaderboard" : "your scorecard or the live leaderboard"} and choose Topo, the Ask AI button at the bottom of the screen.</p>}
@@ -138,12 +147,20 @@ function EventsWorkspace({ id, tool }: { id: string; tool?: EventTool }) {
         </section>
       </> : <section className={workspace.panel} role="alert"><h2>Event unavailable</h2><p>This event is not in your registered competitions. Go back to My Events and choose another event.</p></section>
       : !events.length ? <section className={workspace.panel}><h2>No registered events yet</h2><p>Once you register for a competition, it will appear here.</p><Link className={workspace.primary} to="/competitions">Discover competitions</Link></section>
-      : <section className={workspace.panel} aria-labelledby="registered-events"><h2 id="registered-events">Registered competitions</h2><p className={styles.muted}>{events.length} {events.length === 1 ? "event" : "events"}</p>
-        <ul className={styles.list}>{events.slice((page - 1) * SIZE, page * SIZE).map(({ competition: event, registration }) => <li className={styles.row} key={event._id}>
+      : <section className={workspace.panel} aria-labelledby="registered-events"><div className={styles.listHeading}><div><h2 id="registered-events">Registered competitions</h2><p className={styles.muted}>{events.length} {events.length === 1 ? "event" : "events"}</p></div>
+          {upcoming.length > 0 && <button type="button" className={workspace.secondary} aria-haspopup="dialog" onClick={() => setAddingAll(true)}>Add all to calendar</button>}</div>
+        <CalendarNotice message={calendarMessage} />
+        {addingAll && <CalendarDialog events={upcoming} onClose={() => setAddingAll(false)} onDone={text => { showCalendarMessage(text); setAddingAll(false); }} />}
+        <ul className={styles.list}>{events.slice((page - 1) * SIZE, page * SIZE).map(item => { const { competition: event, registration } = item; return <li className={styles.row} key={event._id}>
           <div className={styles.event}><h3>{event.name}</h3><p><time dateTime={event.date}>{formatCalendarDate(event.date)}</time>{formatTimeRange(event.startTime, event.endTime) ? `, ${formatTimeRange(event.startTime, event.endTime)}` : ""} · {event.location || "Location unavailable"}</p><p className={styles.muted}>{event.gym?.name ?? "Gym unavailable"} · {registration.division?.name ?? "Division unavailable"}</p><div className={styles.badges}><span className={styles.badge}>{STATUS[registration.status]}</span><span className={styles.badge}>{EVENT_STATUS[event.status]}</span></div></div>
-          <Link className={workspace.secondary} aria-label={`Open ${event.name}`} to={`/my-events/${encodeURIComponent(event._id)}${search}`}>Open event →</Link>
-        </li>)}</ul>
+          <div className={styles.rowActions}>{canAddToCalendar(item) && <AddToCalendar event={item} onMessage={showCalendarMessage} />}
+            <Link className={workspace.secondary} aria-label={`Open ${event.name}`} to={`/my-events/${encodeURIComponent(event._id)}${search}`}>Open event →</Link></div>
+        </li>; })}</ul>
         {pageCount > 1 && <nav className={styles.pagination} aria-label="My Events pages"><button className={workspace.secondary} disabled={page === 1} onClick={() => setParams({ page: String(page - 1) })}>Previous</button><span>Page {page} of {pageCount}</span><button className={workspace.secondary} disabled={page === pageCount} onClick={() => setParams({ page: String(page + 1) })}>Next</button></nav>}
       </section>}
   </div></AppLayout>;
+}
+/** What the last Add to calendar did, until the Climber does something else with their calendar. */
+function CalendarNotice({ message }: { message: { text: string; problem: boolean } | null }) {
+  return <p className={message?.problem ? styles.calendarProblem : styles.calendarStatus} role="status">{message?.text ?? ""}</p>;
 }
