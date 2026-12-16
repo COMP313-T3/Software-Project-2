@@ -5,6 +5,7 @@ import { createCompetitionRoutes } from "./competitionRoutes.js";
 import { createGeocodeRoutes } from "./geocodeRoutes.js";
 import { createGymRequestRoutes } from "./gymRequestRoutes.js";
 import { createLeaderboardRoutes } from "./leaderboardRoutes.js";
+import { createCalendarRoutes } from "./calendarRoutes.js";
 import { healthRoutes } from "./healthRoutes.js";
 import { createSessionRoutes } from "./sessionRoutes.js";
 import { createUserRoutes } from "./userRoutes.js";
@@ -44,6 +45,7 @@ export function createApiRoutes({
   router.use("/session", createSessionRoutes({ auth }));
   router.use("/gym-requests", createGymRequestRoutes({ recaptchaSecretKey, mailer, appUrl }));
   router.use("/leaderboards", createLeaderboardRoutes());
+  router.use("/calendar", createCalendarRoutes({ appUrl }));
   router.use(
     "/users",
     createUserRoutes({ auth, recaptchaSecretKey, signupLimitPerHour }),

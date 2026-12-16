@@ -90,6 +90,7 @@ describe("what a write announces to open pages", () => {
     ["POST", "/auth/reset-password"],
     ["POST", "/session/ping"],
     ["PUT", "/users/me/onboarding"],
+    ["POST", "/competitions/my-events/calendar-link"],
     ["POST", "/gym-requests/setup/check"],
     ["POST", `/competitions/${COMPETITION}/route-assistant`],
     ["POST", `/gym-admin/competitions/${COMPETITION}/route-assistant`],
