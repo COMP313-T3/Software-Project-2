@@ -1,3 +1,4 @@
+import { fileSlug } from "./fileNames.ts";
 import { finalClimberName, type FinalDivision, type FinalResults } from "./finalResultsApi.ts";
 
 /** US-037: the three files a Gym Admin can download from the final rankings. */
@@ -23,15 +24,10 @@ export function chosenDivisions(results: FinalResults, divisionId: string): Fina
   return divisionId ? results.divisions.filter(division => division._id === divisionId) : results.divisions;
 }
 
-/** A name as plain lowercase words joined by hyphens, with accents dropped, for a file name. */
-function slug(value: string) {
-  return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-}
-
 /** Named after the competition, and the division when only one is chosen, such as fall-classic-2026-youth-final-results.csv. */
 export function resultsFileName(results: FinalResults, choice: Pick<ResultsChoice, "format" | "divisionId">): string {
   const division = choice.divisionId ? results.divisions.find(item => item._id === choice.divisionId) : undefined;
-  const name = [slug(results.competition.name) || "competition", division ? slug(division.name) : ""].filter(Boolean).join("-");
+  const name = [fileSlug(results.competition.name, "competition"), division ? fileSlug(division.name, "") : ""].filter(Boolean).join("-");
   return `${name}-final-results.${FORMATS[choice.format].extension}`;
 }
 
