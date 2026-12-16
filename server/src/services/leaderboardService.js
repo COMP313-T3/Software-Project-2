@@ -12,13 +12,22 @@ import { Registration } from "../models/Registration.js";
 import { Route } from "../models/Route.js";
 import { User } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
-import { assertStarted, endsAtOf, endTimeOf, hasEnded, startsAtOf } from "../utils/competitionStart.js";
+import {
+  assertStarted,
+  competitionNotEnded,
+  endsAtOf,
+  endTimeOf,
+  hasEnded,
+  startsAtOf,
+  startTimeOf,
+} from "../utils/competitionStart.js";
 import { divisionStandings } from "../utils/leaderboardRanking.js";
 import { describeScoring, savedScoring } from "../utils/scoringSettings.js";
 import { competitionNotFound, findManagedCompetition } from "./competitionAccess.js";
 
 const ACTIVE_GYM = "ACTIVE";
 const COMPETITION_FIELDS = "gymId name date startTime endTime status scoring publicLeaderboard";
+const FINAL_RESULTS_FIELDS = `${COMPETITION_FIELDS} location`;
 
 /** What a viewer who isn't a registered Climber is told opens at the start. */
 const PUBLIC_OPENS = "The leaderboard opens then.";
@@ -37,6 +46,10 @@ function notRegistered() {
     "REGISTRATION_NOT_FOUND",
     "You're not registered for this competition, and its leaderboard isn't public.",
   );
+}
+
+function finalResultsUnavailable(message) {
+  return new AppError(409, "FINAL_RESULTS_UNAVAILABLE", message);
 }
 
 function divisionNotInCompetition() {
@@ -219,6 +232,53 @@ function present(board, audience, { climberId, divisionId } = {}) {
 }
 
 /**
+ * The final rankings as a downloaded file shows them (US-037): the leaderboard's positions, shared
+ * places and totals, with the competition's details for the file's heading. A file can be passed
+ * around outside TopSend, so it gets names and results only, never an account or registration ID.
+ */
+function presentFinal(board) {
+  const { competition, gym, scoring } = board;
+  return {
+    competition: {
+      _id: competition._id,
+      name: competition.name,
+      date: competition.date.toISOString().slice(0, 10),
+      startTime: startTimeOf(competition),
+      endTime: endTimeOf(competition),
+      endsAt: endsAtOf(competition).toISOString(),
+      location: competition.location,
+      gym: gym ? { _id: gym._id, name: gym.name } : null,
+    },
+    scoring: scoring
+      ? {
+          deductionPercent: scoring.deductionPercent,
+          maxAttempts: scoring.maxAttempts,
+          label: describeScoring(scoring),
+        }
+      : null,
+    tiebreakers: LEADERBOARD_TIEBREAKERS.map(({ label }) => label),
+    routeCount: board.routeCount,
+    divisions: board.divisions.map((division) => ({
+      _id: division._id,
+      name: division.name,
+      climberCount: division.climberCount,
+      standings: division.standings.map((entry) => ({
+        rank: entry.rank,
+        tied: entry.tied,
+        climber: { firstName: entry.firstName, lastName: entry.lastName },
+        totalScore: entry.totalScore,
+        sends: entry.sends,
+        flashes: entry.flashes,
+        attemptsToTops: entry.attemptsToTops,
+        problemsRecorded: entry.problemsRecorded,
+      })),
+    })),
+    lastResultAt: board.lastResultAt,
+    generatedAt: new Date(),
+  };
+}
+
+/**
  * Refuses anyone but the competition's own Gym Admins and Climbers unless the leaderboard is
  * public. A draft, or a competition whose gym isn't active, answers the same 404 as a missing one,
  * so the public route reveals nothing that discovery doesn't.
@@ -308,6 +368,29 @@ export async function getPublicLeaderboard(competitionId, { divisionId } = {}) {
   assertStarted(competition, { opens: PUBLIC_OPENS });
   await checkDivision(competition, divisionId);
   return present(await calculate(competition), LEADERBOARD_AUDIENCE.PUBLIC, { divisionId });
+}
+
+/**
+ * The final rankings of one of the Gym Admin's competitions, for them to download (US-037). They
+ * are final only once a published competition has ended: until then results can still change, and
+ * a draft or a cancelled competition has no final results at all.
+ *
+ * @param {{ _id: unknown }[]} gyms The active gyms the user administers, from requireGymAdmin.
+ * @param {string} competitionId The validated competition ID.
+ * @returns {Promise<object>} The final rankings (see presentFinal).
+ * @throws {AppError} 404 COMPETITION_NOT_FOUND, 409 FINAL_RESULTS_UNAVAILABLE for a draft or a
+ *   cancelled competition, or 409 COMPETITION_NOT_ENDED before the end time.
+ */
+export async function getFinalResults(gyms, competitionId) {
+  const competition = await findManagedCompetition(gyms, competitionId, FINAL_RESULTS_FIELDS);
+  if (competition.status === COMPETITION_STATUS.DRAFT) {
+    throw finalResultsUnavailable("This competition is still a draft, so it has no final results.");
+  }
+  if (competition.status === COMPETITION_STATUS.CANCELLED) {
+    throw finalResultsUnavailable("This competition was cancelled, so it has no final results.");
+  }
+  if (!hasEnded(competition)) throw competitionNotEnded(competition);
+  return presentFinal(await calculate(competition));
 }
 
 // ---------- live updates ----------

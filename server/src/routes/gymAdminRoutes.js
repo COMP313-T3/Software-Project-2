@@ -96,6 +96,8 @@ import {
  * GET /competitions/:competitionId/leaderboard: its live standings by division, ranked from the
  *   official results (US-020). PATCH /competitions/:competitionId with publicLeaderboard makes them
  *   public. Live updates are sent over Socket.IO (realtime/leaderboardSocket.js).
+ * GET /competitions/:competitionId/final-results: its final rankings once it has ended, for the
+ *   Gym Admin to download as a PDF, a CSV or an image (US-037).
  *
  * AI Route Assistant (US-023), the chatbot on Route statistics, Result entry and the Live
  * leaderboard. It's read-only: it explains official statistics and changes nothing.
@@ -262,6 +264,11 @@ export function createGymAdminRoutes({ auth, routeAssistant = createGeminiClient
     validateParams(competitionIdParamsSchema),
     validateQuery(leaderboardQuerySchema),
     leaderboardController.getManagedLeaderboard,
+  );
+  router.get(
+    "/competitions/:competitionId/final-results",
+    validateParams(competitionIdParamsSchema),
+    leaderboardController.getFinalResults,
   );
 
   router.get(

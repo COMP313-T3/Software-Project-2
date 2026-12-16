@@ -19,6 +19,20 @@ export async function getManagedLeaderboard(req, res) {
 }
 
 /**
+ * GET /api/gym-admin/competitions/:competitionId/final-results (US-037). Answers the final rankings
+ * of one of the Gym Admin's competitions once it has ended, for the web app to make a PDF, a CSV or
+ * an image from.
+ *
+ * @param {import("express").Request} req Incoming request.
+ * @param {import("express").Response} res Outgoing response.
+ */
+export async function getFinalResults(req, res) {
+  res.json(
+    await leaderboardService.getFinalResults(res.locals.gyms, res.locals.params.competitionId),
+  );
+}
+
+/**
  * GET /api/competitions/:competitionId/leaderboard (US-020 criterion 4, US-032). Answers the
  * standings with the logged-in Climber's own place as myEntry.
  *
