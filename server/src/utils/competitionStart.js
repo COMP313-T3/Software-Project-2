@@ -268,6 +268,26 @@ export function competitionNotStarted(competition, opens = "Your scorecard and t
 }
 
 /**
+ * The refusal for a competition's final results before its end time (US-037). Until then results
+ * can still be recorded, so the standings aren't final yet.
+ *
+ * @param {{ date: Date, endTime?: string | null }} competition The competition.
+ * @returns {AppError} 409 COMPETITION_NOT_ENDED, with details.endsAt for the page.
+ */
+export function competitionNotEnded(competition) {
+  const endsAt = endsAtOf(competition);
+  // The time ends with a period of its own, as in "5:00 p.m.", so the sentence adds none after it.
+  const time = TORONTO_TIME.format(endsAt);
+  const error = new AppError(
+    409,
+    "COMPETITION_NOT_ENDED",
+    `This competition ends on ${TORONTO_DAY.format(endsAt)} at ${time}${time.endsWith(".") ? "" : "."} Its final results can be downloaded then.`,
+  );
+  error.details = { endsAt: endsAt.toISOString() };
+  return error;
+}
+
+/**
  * Holds a Climber or a Visitor back until a PUBLISHED competition starts (AC-021). A cancelled
  * competition has no start to wait for, so it's never held back, and neither is a draft, which
  * the access checks before this one already refuse.
