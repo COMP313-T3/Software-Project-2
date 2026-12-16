@@ -10,10 +10,10 @@ Each functional requirement links to one or more user stories from user_stories 
 
 TopSend has:
 
-- 13 Functional Requirements
+- 14 Functional Requirements
 - 6 Non-Functional Requirements
 
-The requirements cover the TopSend features: authentication, gym onboarding, system administration, competition management, competition discovery, Google Maps, registration, scoring, live results, statistics, AI assistance, and final results downloads. These features will guide our development.
+The requirements cover the TopSend features: authentication, gym onboarding, system administration, competition management, competition discovery, Google Maps, registration, scoring, live results, statistics, AI assistance, final results downloads, and calendars. These features will guide our development.
 
 ---
 
@@ -110,6 +110,16 @@ This feature area lets a gym keep and share a competition's official final ranki
 
 ---
 
+## Feature Area 9: Calendars
+
+This feature area lets Climbers keep the competitions they registered for in their own calendar.
+
+| ID | Requirement | Related User Stories | Acceptance Conditions |
+|----|-------------|----------------------|-----------------------|
+| FR-014 | The system shall allow a CLIMBER to add the upcoming competitions they registered for to a personal calendar, one at a time or all at once, through Google Calendar, Outlook, a calendar file, or a private calendar link that stays in sync with TopSend. | US-038 | 1. Each upcoming competition in My Events and its event page offers Google Calendar, Apple Calendar, Outlook, and a calendar file. 2. The entry has the name, the date with the start and end time in Toronto time, the gym and its address, the registration status and division, and a link back to the event. 3. Add all to calendar adds every chosen upcoming competition, with reminders 1 day before, 2 hours before, both, or none. 4. A private calendar link keeps the calendar in sync with changes, cancellations, and new registrations. 5. The link shows only the Climber's own competitions, can be replaced, and stops working when the account is deactivated. 6. Ended, draft, and cancelled competitions aren't offered to add. |
+
+---
+
 # Non-Functional Requirements
 
 ## Performance
@@ -176,7 +186,7 @@ This requirement helps the development team identify and fix problems during dev
 
 TopSend contains a total of:
 
-**13 Functional Requirements**
+**14 Functional Requirements**
 
 - FR-001: Authentication and Role Access
 - FR-002: Account Creation and Gym Administrator Onboarding
@@ -191,6 +201,7 @@ TopSend contains a total of:
 - FR-011: Live Competition Experience
 - FR-012: Statistics and AI Route Assistant
 - FR-013: Final Results Downloads
+- FR-014: Calendars
 
 **6 Non-Functional Requirements**
 

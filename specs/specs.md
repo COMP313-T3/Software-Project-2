@@ -133,6 +133,7 @@ The approved user stories are the project source-of-truth and must not be merged
 ### Final release
 
 - US-037: Download Competition Ranking Results
+- US-038: Add My Events to Calendar
 
 ### Dependency rule
 
@@ -142,7 +143,7 @@ The approved user stories are the project source-of-truth and must not be merged
 
 ## 5. Functional Requirements
 
-The project has 13 approved functional requirements, aligned to the requirement document and user stories.
+The project has 14 approved functional requirements, aligned to the requirement document and user stories.
 
 ### FR-001: Shared authentication and role access
 - Inputs: username/email and password
@@ -274,6 +275,16 @@ The project has 13 approved functional requirements, aligned to the requirement 
 - Linked User Stories: US-037
 - Linked Acceptance Criteria: AC-025
 
+### FR-014: Calendars
+- Inputs: the Climber's registrations, the competitions they choose, the reminders they choose (1 day before, 2 hours before, both, or none), and whether to download a calendar file or keep a calendar in sync
+- Preconditions: the user is a CLIMBER, and each competition offered is PUBLISHED and hasn't ended
+- Behavior: each upcoming competition in My Events, and its event page, has Add to calendar, with Google Calendar and Outlook, which open their own page to add the event, and Apple Calendar and a calendar file, which download an .ics file. Add all to calendar adds every chosen upcoming competition at once, as one calendar file, or keeps the Climber's calendar in sync through their private calendar link, which their calendar app reads from the API. Each entry has the competition's name, its start and end, the gym and its address, the Climber's registration status and division, and a link back to the event. The Climber can replace their link, which stops the old one
+- Outputs / side effects: a calendar file, a new tab in Google Calendar or Outlook, or the private calendar link. Creating or replacing the link stores its token, and nothing else changes
+- Error cases: no upcoming competitions, an unknown or replaced link, a deactivated account, too many requests for a link, a browser that can't open the calendar app
+- Priority: Should
+- Linked User Stories: US-038
+- Linked Acceptance Criteria: AC-026
+
 ## 6. Non-Functional Requirements
 
 | ID | Category | Requirement | Measurement | Threshold | SLO |
@@ -390,6 +401,9 @@ Given a registered CLIMBER and a published competition that is on, when 15 minut
 ### AC-025: Final results download
 Given a GYM_ADMIN of a published competition that has ended, when they choose Download results on its leaderboard or on its page in Competition History, then they can choose a PDF, a CSV, or a PNG image, every division or one division, and see a preview before downloading. The file has the same positions, shared places, and totals as the final leaderboard, is named after the competition, and has no email addresses or account IDs. Before the end, and for a draft or a cancelled competition, Download results isn't offered and the server refuses the final results.
 
+### AC-026: Add My Events to a calendar
+Given a CLIMBER with upcoming registered competitions, when they choose Add to calendar on one of them in My Events or on its event page, then they can add it with Google Calendar, Apple Calendar, Outlook, or a calendar file, and the entry has its name, its start and end in Toronto time, the gym and its address, their registration status and division, and a link back to the event. When they choose Add all to calendar, they can download every chosen competition in one calendar file, with the reminders they chose, or keep their calendar in sync through a private calendar link, which shows only their own competitions, follows changes, cancellations, and new registrations, and stops working when they replace it or their account is deactivated.
+
 ### Scenario catalog
 
 | Scenario type | Example |
@@ -405,6 +419,7 @@ Given a GYM_ADMIN of a published competition that has ended, when they choose Do
 | Timed access | A Climber who sends a result after the end time is told the competition is over, and their results stay as they were |
 | Onboarding | A new Climber's first visit opens the tutorial, and a skipped tutorial stays closed on another device |
 | Final results | A Gym Admin downloads the final rankings as a CSV after the end, and asking for them before the end is refused |
+| Calendar | A Climber's synced calendar shows a competition's new start time, and a replaced calendar link stops working |
 
 ## 9. Architecture and Technical Requirements
 
@@ -445,6 +460,7 @@ TopSend uses a three-layer structure:
 - The backend calls the Google Gemini API for the AI Route Assistant, so the API key never reaches a browser. Gemini gets official competition data but no tools, so its answers are only text: they're shown as text, and nothing in them is saved or acted on. The chatbot in the web app only talks to the TopSend backend, which checks the user's role and access before it prepares the data for a question (Section 11).
 - Each external service fails gracefully: the List View works without the map, an address can still be typed when a lookup fails, and a gym request review is saved even when its email can't be sent.
 - Final results downloads are made in the browser from the final rankings the API answers, so no file is generated or stored on the server.
+- A Climber's calendar app reads their private calendar link from the API, which builds the calendar from their registrations each time, so it follows every change. Google Calendar and Outlook are only opened in a new tab with the event's details, so TopSend calls no outside calendar service.
 
 ### High-level system flow
 
@@ -537,6 +553,7 @@ The current approved plan is two iterations, followed by the final release:
 ### Final release
 
 - US-037 Download Competition Ranking Results, after US-020 and US-024
+- US-038 Add My Events to Calendar, after US-030
 
 ### Scheduling Decision
 
@@ -636,6 +653,7 @@ The approved TopSend data model includes at minimum:
 - registrations
 - official results
 - platform settings
+- calendar links
 
 Standings and route statistics are calculated from the official results each time they're asked for, so they aren't stored.
 
@@ -735,6 +753,14 @@ interface OfficialResult {
   version: number;
 }
 
+interface CalendarLink {
+  _id: string;
+  userId: string;
+  token: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 interface SystemSettings {
   _id: 'topsend';
   platformName: string;
@@ -764,6 +790,7 @@ A VISITOR has no account, so VISITOR is never stored as a role.
 - A Climber's scorecard, the leaderboard, and the AI Route Assistant are refused by the server until the competition's start time, not only hidden in the web app. A result a Climber sends after the competition's end time is refused the same way, and so are their scorecard, its live updates, and its chatbot.
 - A Climber can only record their own results: the server takes the Climber from the access token, never from the request.
 - A live page update says only what kind of data changed. The page reads the data through the API, which checks the user's access again, so the update never shows a user anything they can't open. A connection is closed when its login ends.
+- A Climber's private calendar link is a random token of 192 bits that only reads their own competitions. It's kept out of every other answer, replacing it stops the old link at once, and the link stops working when the account is deactivated. The calendar it answers is never cached, and a network can ask for links at most 600 times an hour.
 - Final results are refused by the server until the competition's end time, and only a Gym Administrator of the competition's gym can read them. A downloaded file has no email address or account ID, and a CSV cell that starts with =, +, -, @, a tab, or a carriage return is written as text, so a spreadsheet never runs it as a formula.
 
 ## 14. Review Gates
@@ -802,6 +829,7 @@ This file is the approved baseline for implementation planning and should be rev
 | Change | Where it's specified | Stories |
 |---|---|---|
 | A Gym Administrator downloads a competition's final rankings, once it has ended, as a PDF, a CSV, or a PNG image, from its leaderboard or its page in Competition History | Section 4, FR-013, AC-025, Section 9, Section 13 | US-037 |
+| A Climber adds upcoming competitions to their calendar, one at a time or all at once, as a calendar file or through a private calendar link that stays in sync | Section 4, FR-014, AC-026, Section 9, Section 12, Section 13 | US-038 |
 
 ### Version 1.4 (2026-11-19): fixes from the Iteration 2 acceptance testing
 

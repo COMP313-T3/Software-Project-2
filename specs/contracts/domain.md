@@ -312,6 +312,25 @@ interface RouteStatistics {
 - A route without results has no statistics, and the page says so.
 - Statistics never change a route's official grade.
 
+### CalendarLink
+
+A Climber's private calendar link (US-038): the token in the address their calendar app reads My Events from. The calendar itself isn't stored: it's built from the Climber's registrations each time the link is read.
+
+```ts
+interface CalendarLink {
+  _id: string;
+  userId: string;
+  token: string;
+  createdAt: string;
+  updatedAt: string;
+}
+```
+
+**Invariants**
+- A Climber has at most one link, made the first time they ask for it. `userId` and `token` are each unique.
+- `token` is 24 random bytes, written as 32 base64url characters. Replacing it makes a new one, and the old one stops working at once.
+- The link reads only its own Climber's registrations, and nothing while their account is deactivated. Draft competitions are left out, and a cancelled one is marked cancelled.
+
 ### SystemSettings
 
 The platform settings a System Administrator manages (US-010). There's one record, and until an ADMIN saves a setting, the defaults apply.
@@ -408,6 +427,7 @@ interface LoginThrottle {
 - A Climber's current location is only used for the competition search that asks for it. It's never stored, so it isn't part of any entity.
 - Before a competition's start time, a Climber sees a countdown to it, and only their registration status. The server applies the same rule to every request and live connection. While the competition is on, a Climber sees a countdown to its end time, when their scoring closes. They're warned 15 minutes and 5 minutes before it, and at the end time their scorecard closes for good and they see the final leaderboard.
 - The AI Route Assistant is a chatbot inside the scorecard, leaderboard, Route statistics, and Result entry pages. It receives the least data a page's questions need, taken from the entities above after the role and access check, and it never receives a name, an email, an ID, a credential, or anything from another gym. Its conversations are not stored, so they aren't part of any entity.
+- A Climber's calendar link only ever reads their own registrations, never another Climber's or anything a Gym Administrator manages (US-038).
 - A competition's final results can be downloaded by its Gym Administrators from its end time (US-037). The file is made from the same standings as the leaderboard, so a download is never stored and never changes an official result.
 
 ## 5. Key domain decisions
@@ -444,6 +464,7 @@ erDiagram
     USER ||--o{ REFRESH_TOKEN : "logs in with"
     USER ||--o{ PASSWORD_RESET_TOKEN : "resets with"
     USER |o..o| LOGIN_THROTTLE : "matched by email hash"
+    USER ||--o| CALENDAR_LINK : "reads My Events through"
 
     USER {
         string _id PK
@@ -603,6 +624,13 @@ erDiagram
         string tokenHash UK "SHA-256"
         date expiresAt "deleted once passed"
         date createdAt
+    }
+    CALENDAR_LINK {
+        string _id PK
+        string userId FK, UK "USER id, a CLIMBER"
+        string token UK "32 base64url characters"
+        date createdAt
+        date updatedAt
     }
     LOGIN_THROTTLE {
         string _id PK

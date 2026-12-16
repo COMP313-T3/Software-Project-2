@@ -1545,6 +1545,45 @@ Response:
 
 Errors: 401 without a login, and 403 `ROLE_FORBIDDEN` for any role but CLIMBER.
 
+#### GET /api/competitions/my-events/calendar-link
+
+The logged-in Climber's private calendar link (US-038), for Add all to calendar. It needs the access token of a CLIMBER, and it makes the link the first time it's asked for.
+
+Response:
+
+```json
+{ "path": "/api/calendar/{token}.ics" }
+```
+
+- The web app puts the path after the API's address and offers it as a `webcal://` link, which calendar apps follow, and as an `https://` link to paste into Google Calendar or Outlook.
+- The token is 32 base64url characters. It's the only thing the link needs, so it's never in any other answer.
+
+Errors: 401 without a login, and 403 `ROLE_FORBIDDEN` for any role but CLIMBER.
+
+#### POST /api/competitions/my-events/calendar-link
+
+Replaces the Climber's calendar link, with the same response as GET. The old link stops working at once, so a Climber who shared it by mistake can take it back. Nothing a page lists changes, so no page update is announced.
+
+#### GET /api/calendar/{token}.ics
+
+A Climber's competitions as an iCalendar file (RFC 5545), read by their calendar app or downloaded by the web app (US-038). It needs no login: the token is the key.
+
+Query:
+
+- `reminders`: optional, `1440`, `120`, or `1440,120`, the minutes before the start of each reminder.
+- `competitions`: optional, up to 50 competition IDs separated by commas, for a file of only those competitions. Without it, every competition the Climber registered for is in it.
+- `download`: optional, `1` to download the file, named after the competition when there's one, or `topsend-my-events.ics`.
+
+Response: `text/calendar; charset=utf-8`, with `Cache-Control: no-store`. Each competition the Climber registered for, unless it's a draft, is one event:
+
+- `UID` is the competition's, so a calendar updates the same event when the competition changes.
+- `DTSTART` and `DTEND` are its start and end, in UTC.
+- `SUMMARY` is its name, and a cancelled one starts with `Cancelled:` and has `STATUS:CANCELLED`.
+- `LOCATION` is the gym and its address, and `DESCRIPTION` has the registration status and division, and the link back to the event in the web app, which is also its `URL`.
+- Each reminder is a `VALARM`.
+
+Errors: 404 `CALENDAR_NOT_FOUND` for an unknown or replaced token, or a deactivated account, 400 `VALIDATION_ERROR` for an address or a query it can't read, and 429 `TOO_MANY_REQUESTS` after 600 requests an hour from one network.
+
 ### 1.12 Official result entry
 
 A Gym Administrator records and corrects official results in Result entry (US-019), and a Climber records their own on their scorecard (Section 1.13, US-031). TopSend calculates every score from the competition's scoring settings and the problem's point value (Section 1.9), so a client never sends one: a top scores the problem's points less `deductionPercent` of them for each failed attempt before it, a flash keeps the full points, and a problem not topped within `maxAttempts` scores 0.
