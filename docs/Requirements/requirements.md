@@ -10,10 +10,10 @@ Each functional requirement links to one or more user stories from user_stories 
 
 TopSend has:
 
-- 12 Functional Requirements
+- 14 Functional Requirements
 - 6 Non-Functional Requirements
 
-The requirements cover the TopSend features: authentication, gym onboarding, system administration, competition management, competition discovery, Google Maps, registration, scoring, live results, statistics and AI assistance. These features will guide our development.
+The requirements cover the TopSend features: authentication, gym onboarding, system administration, competition management, competition discovery, Google Maps, registration, scoring, live results, statistics, AI assistance, final results downloads, and calendars. These features will guide our development.
 
 ---
 
@@ -100,6 +100,26 @@ This feature area uses competition results to calculate route statistics and pro
 
 ---
 
+## Feature Area 8: Final Results Downloads
+
+This feature area lets a gym keep and share a competition's official final rankings outside TopSend.
+
+| ID | Requirement | Related User Stories | Acceptance Conditions |
+|----|-------------|----------------------|-----------------------|
+| FR-013 | The system shall allow a GYM_ADMIN to download the final rankings of a competition at their gym, once it has ended, as a PDF document, a CSV spreadsheet, or a PNG image. | US-037 | 1. Download results is offered on the leaderboard and in Competition History once a published competition has ended. 2. The GYM_ADMIN can choose the format and every division or one division, and sees a preview first. 3. The positions, shared places, and totals match the final leaderboard. 4. The file is named after the competition. 5. Final results are refused before the end and for a draft or a cancelled competition. 6. Only the competition's own GYM_ADMIN users can download them, and the files contain no email addresses or account IDs. 7. Downloading does not change any official result. |
+
+---
+
+## Feature Area 9: Calendars
+
+This feature area lets Climbers keep the competitions they registered for in their own calendar.
+
+| ID | Requirement | Related User Stories | Acceptance Conditions |
+|----|-------------|----------------------|-----------------------|
+| FR-014 | The system shall allow a CLIMBER to add the upcoming competitions they registered for to a personal calendar, one at a time or all at once, through Google Calendar, Outlook, a calendar file, or a private calendar link that stays in sync with TopSend. | US-038 | 1. Each upcoming competition in My Events and its event page offers Google Calendar, Apple Calendar, Outlook, and a calendar file. 2. The entry has the name, the date with the start and end time in Toronto time, the gym and its address, the registration status and division, and a link back to the event. 3. Add all to calendar adds every chosen upcoming competition, with reminders 1 day before, 2 hours before, both, or none. 4. A private calendar link keeps the calendar in sync with changes, cancellations, and new registrations. 5. The link shows only the Climber's own competitions, can be replaced, and stops working when the account is deactivated. 6. Ended, draft, and cancelled competitions aren't offered to add. |
+
+---
+
 # Non-Functional Requirements
 
 ## Performance
@@ -166,7 +186,7 @@ This requirement helps the development team identify and fix problems during dev
 
 TopSend contains a total of:
 
-**12 Functional Requirements**
+**14 Functional Requirements**
 
 - FR-001: Authentication and Role Access
 - FR-002: Account Creation and Gym Administrator Onboarding
@@ -180,6 +200,8 @@ TopSend contains a total of:
 - FR-010: Competition Scoring and Result Entry
 - FR-011: Live Competition Experience
 - FR-012: Statistics and AI Route Assistant
+- FR-013: Final Results Downloads
+- FR-014: Calendars
 
 **6 Non-Functional Requirements**
 

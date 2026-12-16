@@ -1,0 +1,314 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 4px 0 14px;
+}
+.hint {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.status {
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border-radius: var(--radius-control);
+  background: var(--success-bg);
+  color: var(--success-ink);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.dialog {
+  width: min(1000px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+  box-shadow: 0 24px 64px -24px rgba(29, 25, 21, 0.45);
+}
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.dialog::backdrop {
+  background: rgba(29, 25, 21, 0.5);
+}
+.dialog :is(button, select, input):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px 14px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.head p {
+  margin: 2px 0 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.body {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  padding: 18px 24px 20px;
+  overflow-y: auto;
+}
+.message {
+  padding: 24px;
+  overflow-y: auto;
+}
+.message p {
+  margin: 0 0 14px;
+}
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 14px 24px 16px;
+  border-top: 1px solid var(--line);
+}
+.note {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+.foot button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.problem {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--danger-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.dialog .fieldset {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.dialog .fieldset legend,
+.dialog .field label {
+  display: block;
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.dialog .choice {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 12px;
+  margin: 0;
+  font-weight: 400;
+  padding: 11px 14px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.dialog .choice:has(input:checked) {
+  border-color: var(--summit-edge);
+  background: #fffbea;
+  box-shadow: inset 0 0 0 1px var(--summit-edge);
+}
+.dialog .choice:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.dialog .choice input,
+.dialog .check input {
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: #7a5d08;
+}
+.dialog .choice strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+}
+.dialog .choice small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.extension {
+  padding: 2px 8px;
+  border-radius: 100px;
+  background: var(--neutral-bg);
+  color: var(--neutral-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.dialog .field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.dialog .check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  font-weight: 400;
+  font-size: 14px;
+  cursor: pointer;
+}
+.small {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.small strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.preview {
+  min-width: 0;
+  padding: 12px 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--chalk);
+}
+.previewLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.page {
+  display: block;
+  width: min(100%, 440px);
+  height: auto;
+  margin: 0 auto;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(29, 25, 21, 0.18), 0 10px 26px -14px rgba(29, 25, 21, 0.4);
+}
+.picture {
+  display: block;
+  width: min(100%, 440px);
+  height: auto;
+  margin: 0 auto;
+  border-radius: 4px;
+  box-shadow: 0 10px 26px -14px rgba(29, 25, 21, 0.55);
+}
+.grid {
+  max-height: 460px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+}
+.grid table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.grid caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.grid th,
+.grid td {
+  padding: 4px 8px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+.grid thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-muted);
+  font-weight: 600;
+}
+.grid .number {
+  text-align: right;
+}
+.more {
+  margin: 8px 0 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+.empty {
+  margin: 0;
+  padding: 32px 12px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+@media (max-width: 860px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .head,
+  .body,
+  .foot {
+    padding-inline: 16px;
+  }
+  .foot button {
+    flex: 1 1 auto;
+  }
+}

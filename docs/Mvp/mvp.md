@@ -55,6 +55,8 @@ Should-Have stories significantly improve TopSend and complete common workflows,
 | US-029: Check Registration Status | **v1.1 - Post-MVP.** Gives Climbers a dedicated way to check confirmed, full, or waitlisted registration states. |
 | US-030: My Events | **v1.1 - Post-MVP.** Provides a centralized page for competitions a Climber has joined. |
 | US-032: Ranking and Leaderboard | **v1.1 - Post-MVP.** Provides a dedicated Climber-focused ranking experience. Basic competition standings are already available through the MVP live leaderboard. |
+| US-037: Download Competition Ranking Results | **v1.3 - Final release.** Lets a gym keep, print, and share the official final rankings outside TopSend as a PDF, a spreadsheet, or an image. The final leaderboard already shows the same rankings inside TopSend. |
+| US-038: Add My Events to Calendar | **v1.3 - Final release.** Helps Climbers keep track of the competitions they registered for in the calendar they already use. My Events already lists them inside TopSend. |
 
 ---
 

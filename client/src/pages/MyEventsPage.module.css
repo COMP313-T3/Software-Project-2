@@ -20,3 +20,10 @@
 .opened { color: var(--success-ink); font-weight: 600; }
 .opened:empty { display: none; }
 .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 20px; }
+.listHeading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; }
+.listHeading h2 { margin: 0; }
+.rowActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.calendarStatus, .calendarProblem { margin: 12px 0 0; padding: 11px 14px; border-radius: var(--radius-control); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.calendarStatus { background: var(--success-bg); color: var(--success-ink); }
+.calendarProblem { background: var(--danger-bg); color: var(--danger-ink); }
+.calendarStatus:empty, .calendarProblem:empty { display: none; }

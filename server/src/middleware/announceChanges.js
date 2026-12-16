@@ -19,6 +19,8 @@ const RULES = [
   // Logging in, keeping a session going, the tutorial, and questions to the AI change nothing a page lists.
   { path: /^\/(?:auth|session)(?:\/|$)/, topics: [] },
   { path: /^\/users\/me\/onboarding$/, topics: [] },
+  // A new calendar link changes nothing a page lists: only the Climber's calendar app reads it.
+  { path: /^\/competitions\/my-events\/calendar-link$/, topics: [] },
   { path: /\/route-assistant$/, topics: [] },
   { path: /^\/gym-requests\/setup\/check$/, topics: [] },
 

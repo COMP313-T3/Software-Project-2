@@ -305,3 +305,16 @@ These changes come from the team's acceptance testing of Iteration 2 on 2026-11-
 | 2 | Competitions move from upcoming to past, and into Competition history, at their end time | FR-004, US-011, US-024, US-025, US-030 | None | Tests of the upcoming and past filters at today's end times, and of the discovery filters; tests that a page left open reloads at a start or end |
 | 3 | Competition history links to the final leaderboard and to route statistics with the AI Route Assistant | US-024 | 2 | Page tests for the links |
 | 4 | System settings for access request emails, the login lock, maintenance mode, and the maintenance message | FR-003, US-010 | None | API tests for saving and checking each setting; login, refresh, sign-up, and gym request tests in maintenance mode; email tests for the setting on, off, and failing; page tests for the new settings and the notice on every logged-in page |
+
+## 10. Final release features
+
+These stories were added for the final release on 2026-12-15 (specs.md, Section 16, Version 1.5). Each is built on its own branch with its tests, and the specs and contracts are updated first.
+
+| Order | Change | Implements | Depends on | Tests required |
+|---|---|---|---|---|
+| 1 | The final results API: the final rankings of an ended, published competition for its own Gym Administrators | FR-013, US-037 | US-020, US-024 | API tests for the rankings and their order, shared places, the fields left out, the end time, a draft, a cancelled competition, and another gym's competition |
+| 2 | The PDF, CSV, and PNG files made in the browser, and their file names | FR-013, US-037 | 1 | Tests of the CSV rows, quoting, and cells kept from running as formulas; the PDF's pages, text, and structure; the picture's layout; and the file names |
+| 3 | Download results on the leaderboard and in Competition History, with the format, the divisions, what to include, and a preview | FR-013, US-037 | 1, 2 | Page tests that it appears only after the end, that each format downloads the right file and says so, and that a refusal from the server is explained |
+| 4 | The private calendar link: making and replacing it, and the calendar it answers to a calendar app | FR-014, US-038 | US-030 | API tests for the link, its replacement, the calendar's events, reminders, a chosen few competitions, a download, cancelled and draft competitions, a deactivated account, another Climber's link, and the request limit |
+| 5 | Add to calendar for one competition, with Google Calendar, Apple Calendar, Outlook, and a calendar file | FR-014, US-038 | 4 | Tests of the Google Calendar and Outlook addresses, and page tests that only upcoming competitions offer it, in the list and on the event page |
+| 6 | Add all to calendar, as one calendar file or a calendar kept in sync | FR-014, US-038 | 4, 5 | Dialog tests for the competitions, the reminders, the file, the link, copying it, replacing it, and a failed read |

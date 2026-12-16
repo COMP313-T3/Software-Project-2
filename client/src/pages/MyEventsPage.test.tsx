@@ -3,12 +3,15 @@ import { MemoryRouter, Link, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import MyEventsPage from "./MyEventsPage.tsx";
 import { getMyEvents, type MyEvent } from "../lib/myEventsApi.ts";
+import { getCalendarLink } from "../lib/calendarApi.ts";
+import { CALENDAR_PATH, calendarEvent, HOLIDAY, NEW_YEAR, newYearEvent } from "../test/calendarFixtures.ts";
 import { ApiError } from "../lib/apiClient.ts";
 import { clearAppStorage } from "../lib/appStorage.ts";
 import { liveUpdates } from "../test/liveUpdates.ts";
 let role = "CLIMBER", userId = "climber-one";
 vi.mock("../components/session/sessionContext.ts", () => ({ useSession: () => ({ user: { userId, role, email: "demo@example.com" }, logOut: vi.fn() }) }));
 vi.mock("../lib/myEventsApi.ts", async importOriginal => ({ ...await importOriginal<typeof import("../lib/myEventsApi.ts")>(), getMyEvents: vi.fn() }));
+vi.mock("../lib/calendarApi.ts", async importOriginal => ({ ...await importOriginal<typeof import("../lib/calendarApi.ts")>(), getCalendarLink: vi.fn() }));
 const opened = vi.fn();
 vi.mock("./LeaderboardPage.tsx", () => ({ default: (props: { returnTo: string }) => { opened(props); return <Link to={props.returnTo}>Back to my event</Link>; } }));
 vi.mock("./RegistrationStatusPage.tsx", () => ({ default: (props: { returnTo: string }) => <Link to={props.returnTo}>Back to my event</Link> }));
@@ -382,5 +385,63 @@ describe("AC-024 the warnings before the end, and the event after it", () => {
 
     expect(screen.getByText("The competition is over. Your scorecard is closed, and the final leaderboard has the results.")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "My scorecard" })).toBeNull();
+  });
+});
+
+describe("US-038 adding My Events to a calendar", () => {
+  const ENDED = "6650000000000000000000c3", CANCELLED = "6650000000000000000000c4";
+  let followed: { href: string; download: string }[];
+  let click: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-16T15:00:00.000Z"));
+    followed = [];
+    vi.mocked(getCalendarLink).mockReset().mockResolvedValue(CALENDAR_PATH);
+    click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function follow(this: HTMLAnchorElement) { followed.push({ href: this.href, download: this.download }); });
+  });
+  afterEach(() => { click.mockRestore(); vi.useRealTimers(); });
+
+  it("offers Add to calendar for each competition still to come, and Add all to calendar above the list", async () => {
+    vi.mocked(getMyEvents).mockResolvedValue([
+      calendarEvent(), newYearEvent(), calendarEvent({ _id: ENDED, name: "Fall Classic", started: true, ended: true }),
+      calendarEvent({ _id: CANCELLED, name: "Winter Send", status: "CANCELLED" }), eventFixture(),
+    ]);
+    renderPage(); await screen.findByRole("heading", { name: "Riverside Holiday Jam" });
+    const list = within(screen.getByRole("region", { name: "Registered competitions" })).getByRole("list");
+    expect(within(list).getAllByRole("button", { name: /to calendar$/ }).map(button => button.getAttribute("aria-label"))).toEqual(["Add Riverside Holiday Jam to calendar", "Add New Year Boulder Bash to calendar"]);
+    expect(screen.getByRole("button", { name: "Add all to calendar" }).getAttribute("aria-haspopup")).toBe("dialog");
+  });
+
+  it("leaves Add all to calendar out when no competition is still to come", async () => {
+    vi.mocked(getMyEvents).mockResolvedValue([eventFixture(), calendarEvent({ _id: ENDED, name: "Fall Classic", started: true, ended: true })]);
+    renderPage(); await screen.findByRole("heading", { name: "Fall Classic" });
+    expect(screen.queryByRole("button", { name: /to calendar$/ })).toBeNull();
+  });
+
+  it("adds the competitions still to come from Add all to calendar, and says what it did", async () => {
+    vi.mocked(getMyEvents).mockResolvedValue([calendarEvent(), calendarEvent({ _id: ENDED, name: "Fall Classic", started: true, ended: true }), newYearEvent()]);
+    renderPage(); fireEvent.click(await screen.findByRole("button", { name: "Add all to calendar" }));
+    const dialog = screen.getByRole("dialog", { name: "Add My Events to your calendar" });
+    expect(within(within(dialog).getByRole("list", { name: "Upcoming competitions" })).getAllByRole("listitem").map(item => item.querySelector("strong")?.textContent)).toEqual(["Riverside Holiday Jam", "New Year Boulder Bash"]);
+    await within(dialog).findByLabelText("Your private calendar link");
+    fireEvent.click(within(dialog).getByRole("radio", { name: /Download a calendar file/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add to calendar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(followed).toEqual([{ href: `${window.location.origin}${CALENDAR_PATH}?reminders=1440,120&competitions=${HOLIDAY},${NEW_YEAR}&download=1`, download: "topsend-my-events.ics" }]);
+    expect(screen.getByText("Calendar file downloaded: topsend-my-events.ics. Open it to add these competitions to your calendar.").getAttribute("role")).toBe("status");
+  });
+
+  it("offers Add to calendar with the event tools of a competition still to come, and says what it did", async () => {
+    vi.mocked(getMyEvents).mockResolvedValue([calendarEvent()]);
+    renderPage(`/my-events/${HOLIDAY}`); await screen.findByRole("heading", { name: "Event tools" });
+    fireEvent.click(screen.getByRole("button", { name: "Add Riverside Holiday Jam to calendar" }));
+    fireEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Download .ics fileAny calendar app" }));
+    expect(await screen.findByText("Calendar file downloaded: riverside-holiday-jam.ics. Open it to add this competition to your calendar.")).toBeTruthy();
+    expect(followed).toEqual([{ href: `${window.location.origin}${CALENDAR_PATH}?competitions=${HOLIDAY}&download=1`, download: "riverside-holiday-jam.ics" }]);
+  });
+
+  it.each([["ended", { started: true, ended: true }], ["cancelled", { status: "CANCELLED" as const }]])("doesn't offer Add to calendar for a competition that has %s", async (_, fields) => {
+    vi.mocked(getMyEvents).mockResolvedValue([calendarEvent(fields)]);
+    renderPage(`/my-events/${HOLIDAY}`); await screen.findByRole("heading", { name: "Event tools" });
+    expect(screen.queryByRole("button", { name: "Add Riverside Holiday Jam to calendar" })).toBeNull();
   });
 });

@@ -42,6 +42,10 @@ Access tokens and CSRF tokens are signed with keys derived from `AUTH_SECRET`. W
 
 Emails are sent with Nodemailer through the SMTP server in `SMTP_HOST`, signed in as `SMTP_USER` with `SMTP_PASS`. At startup the API signs in once and logs whether it worked. While `SMTP_USER` and `SMTP_PASS` are empty, development prints each email, link included, in the API's terminal instead of sending it, so the whole flow can be tested without an email account. With any other `NODE_ENV`, reset requests answer 503 instead, so links never end up in a hosted server's logs. `NODE_ENV` must be `development`, `production`, or `test`.
 
+## Calendar links
+
+`GET /api/competitions/my-events/calendar-link` answers a Climber's private calendar link, `{ "path": "/api/calendar/<token>.ics" }`, made the first time they ask for it, and `POST` on the same address replaces it, so the old link stops working (US-038). `GET /api/calendar/<token>.ics` answers that Climber's registered competitions as an iCalendar file without a login, because calendar apps can't log in, so the token is the key. Drafts are left out, and a cancelled competition stays in, marked cancelled. `reminders=1440,120` adds reminders a day and 2 hours before the start (either or both), `competitions=<id>,<id>` keeps only those competitions, at most 50, and `download=1` sends it as a file to save. The token is 32 random URL-safe characters, stored as it is in the `calendarlinks` collection, since the Climber can see their link again. An unknown token, or a Climber whose account isn't active, answers 404. Answers are never cached, and each IP address can read 600 calendars an hour.
+
 ## AI Route Assistant
 
 `GEMINI_API_KEY` turns on the AI Route Assistant, which calls Google Gemini from the API, so the key never reaches a browser. While it's empty, the assistant is off: its chatbot says it isn't set up, questions answer 503, and the API logs a warning at startup. `GEMINI_MODEL` chooses the model (`gemini-3.5-flash-lite` when empty) and `GEMINI_THINKING_LEVEL` how much it thinks before answering.
