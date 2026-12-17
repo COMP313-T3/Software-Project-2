@@ -1,7 +1,7 @@
 import { apiRequest, ApiError } from "./apiClient.ts";
 import { withAccessToken } from "./sessionClient.ts";
 
-/** US-037 -> FR-013 -> AC-025. The final rankings a Gym Admin downloads. Ranks and totals are the server's. */
+/** US-037 -> FR-013 -> AC-025. The final rankings a Gym Admin or a Climber downloads. Ranks and totals are the server's. */
 export interface FinalStanding {
   rank: number; tied: boolean;
   climber: { firstName: string | null; lastName: string | null };
@@ -52,8 +52,12 @@ export function checkedFinalResults(value: unknown, competitionId: string): Fina
   return value as unknown as FinalResults;
 }
 
-export async function getFinalResults(competitionId: string, signal?: AbortSignal): Promise<FinalResults> {
-  const path = `/api/gym-admin/competitions/${encodeURIComponent(competitionId)}/final-results`;
+/** Who downloads them: a Gym Admin of the competition's gym, or a Climber from their final leaderboard. */
+export type FinalResultsAudience = "manage" | "climber";
+
+export async function getFinalResults(competitionId: string, audience: FinalResultsAudience, signal?: AbortSignal): Promise<FinalResults> {
+  const prefix = audience === "manage" ? "/api/gym-admin/competitions/" : "/api/competitions/";
+  const path = `${prefix}${encodeURIComponent(competitionId)}/final-results`;
   const value = await withAccessToken(token => apiRequest<unknown>(path, { signal, headers: { Authorization: "Bearer " + token } }));
   return checkedFinalResults(value, competitionId);
 }

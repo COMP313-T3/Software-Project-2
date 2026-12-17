@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { formatCalendarDate, formatTorontoDateTime } from "../../lib/dateFormat.ts";
-import { finalResultsProblem, getFinalResults, type FinalResults } from "../../lib/finalResultsApi.ts";
+import { finalResultsProblem, getFinalResults, type FinalResults, type FinalResultsAudience } from "../../lib/finalResultsApi.ts";
 import { canvasFile, drawingSurface, fontsReady, loadLogo, logoForPdf } from "../../lib/resultsAssets.ts";
 import { chosenDivisions, DEFAULT_CHOICE, FORMATS, resultsCsv, resultsFileName, saveFile, type ResultsChoice, type ResultsFormat } from "../../lib/resultsFiles.ts";
 import { IMAGE_SIZE, IMAGE_DIVISIONS, paintResultsImage } from "../../lib/resultsImage.ts";
@@ -30,7 +30,7 @@ async function makeFile(results: FinalResults, choice: ResultsChoice, logo: HTML
  * the file always has the latest official results, and the server refuses them before the end.
  * Focus starts on Close and goes back to the button that opened it.
  */
-export default function DownloadResultsDialog({ competitionId, onClose, onDownloaded }: { competitionId: string; onClose: () => void; onDownloaded: (fileName: string) => void }) {
+export default function DownloadResultsDialog({ competitionId, audience = "manage", onClose, onDownloaded }: { competitionId: string; audience?: FinalResultsAudience; onClose: () => void; onDownloaded: (fileName: string) => void }) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -58,11 +58,11 @@ export default function DownloadResultsDialog({ competitionId, onClose, onDownlo
 
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all([getFinalResults(competitionId, controller.signal), loadLogo(), fontsReady()])
+    Promise.all([getFinalResults(competitionId, audience, controller.signal), loadLogo(), fontsReady()])
       .then(([results, logo]) => { if (!controller.signal.aborted) setRead({ status: "ready", results, logo }); })
       .catch(error => { if (!controller.signal.aborted) setRead({ status: "error", error }); });
     return () => controller.abort();
-  }, [competitionId, attempt]);
+  }, [competitionId, audience, attempt]);
 
   const results = read.status === "ready" ? read.results : null;
   const total = results ? results.divisions.reduce((sum, division) => sum + division.climberCount, 0) : 0;

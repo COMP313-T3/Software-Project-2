@@ -11,14 +11,20 @@ describe("US-037 final results API adapter", () => {
   it("reads the Gym Admin's final results endpoint with the access token", async () => {
     const value = finalResultsFixture(), signal = new AbortController().signal;
     vi.mocked(apiRequest).mockResolvedValue(value);
-    await expect(getFinalResults(id, signal)).resolves.toEqual(value);
+    await expect(getFinalResults(id, "manage", signal)).resolves.toEqual(value);
     expect(apiRequest).toHaveBeenCalledExactlyOnceWith(`/api/gym-admin/competitions/${id}/final-results`, { signal, headers: { Authorization: "Bearer test-token" } });
+  });
+
+  it("reads a Climber's final results from the Climber's endpoint", async () => {
+    vi.mocked(apiRequest).mockResolvedValue(finalResultsFixture());
+    await getFinalResults(id, "climber");
+    expect(apiRequest).toHaveBeenCalledExactlyOnceWith(`/api/competitions/${id}/final-results`, { signal: undefined, headers: { Authorization: "Bearer test-token" } });
   });
 
   it("encodes the competition ID in the address", async () => {
     const value = finalResultsFixture(); value.competition._id = "comp/id";
     vi.mocked(apiRequest).mockResolvedValue(value);
-    await getFinalResults("comp/id");
+    await getFinalResults("comp/id", "manage");
     expect(apiRequest).toHaveBeenCalledWith("/api/gym-admin/competitions/comp%2Fid/final-results", expect.anything());
   });
 
