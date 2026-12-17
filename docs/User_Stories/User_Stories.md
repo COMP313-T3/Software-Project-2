@@ -698,7 +698,7 @@ Competition History stores completed event information associated with the Gym A
 As a Gym Administrator, I want to download the final competition ranking results in spreadsheet (CSV) and PDF formats or image format as well, so that I can review, share, print and keep records of the official competition results outside of TopSend.
 
 **Description:**  
-Once a competition has ended, its Gym Administrator can download the final rankings from the leaderboard or from the competition's page in Competition History. The file is made from the same official results and ranking rules as the final leaderboard, and downloading it changes nothing in TopSend.
+Once a competition has ended, its Gym Administrator can download the final rankings from the leaderboard or from the competition's page in Competition History, and a Climber can download them from their final leaderboard. The file is made from the same official results and ranking rules as the final leaderboard, and downloading it changes nothing in TopSend.
 
 **Acceptance Criteria:**
 
@@ -711,7 +711,8 @@ Once a competition has ended, its Gym Administrator can download the final ranki
 7. The positions, shared places, and totals in every file are the ones on the final leaderboard.
 8. The file is named after the competition, such as fall-classic-2026-final-results.pdf, and the page says which file was downloaded.
 9. Before the competition ends, and for a draft or a cancelled competition, there are no final results to download, and the server refuses them too.
-10. Only the competition's own Gym Admins can download its results, and the files have no email addresses or account IDs.
+10. Only the competition's own Gym Admins, and the Climbers who can see its final leaderboard, can download its results, and the files have no email addresses or account IDs.
+11. A Climber's final leaderboard, reached from My Events, offers the same Download results for a competition they registered for, or for any competition whose leaderboard is public.
 
 **Priority:** Medium
 

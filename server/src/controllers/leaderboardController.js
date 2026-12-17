@@ -50,6 +50,20 @@ export async function getClimberLeaderboard(req, res) {
 }
 
 /**
+ * GET /api/competitions/:competitionId/final-results (US-037). Answers the final rankings of a
+ * competition the Climber can see the final leaderboard of, once it has ended, for the web app to
+ * make a PDF, a CSV or an image from.
+ *
+ * @param {import("express").Request} req Request with req.auth from requireAuth.
+ * @param {import("express").Response} res Outgoing response.
+ */
+export async function getClimberFinalResults(req, res) {
+  res.json(
+    await leaderboardService.getClimberFinalResults(req.auth.userId, res.locals.params.competitionId),
+  );
+}
+
+/**
  * GET /api/leaderboards/:competitionId (US-020 criteria 5 and 6). Answers a public leaderboard to
  * anyone, without logging in, or 403 LEADERBOARD_NOT_PUBLIC.
  *

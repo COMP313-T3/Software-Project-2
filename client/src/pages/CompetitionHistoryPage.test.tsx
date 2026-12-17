@@ -157,7 +157,7 @@ it("offers the final results of a past published competition for download, and s
   const dialog = await screen.findByRole("dialog", { name: "Download final results" });
   fireEvent.click(await within(dialog).findByRole("button", { name: "Download PDF" }));
   expect(await screen.findByText("Results downloaded: brian-boulder-open-final-results.pdf")).toBeTruthy();
-  expect(getFinalResults).toHaveBeenCalledWith(id, expect.any(AbortSignal));
+  expect(getFinalResults).toHaveBeenCalledWith(id, "manage", expect.any(AbortSignal));
   vi.restoreAllMocks();
 });
 it.each(["DRAFT", "CANCELLED"] as const)("has no final results to download for a %s competition", async status => {

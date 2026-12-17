@@ -1,13 +1,14 @@
 import { useState } from "react";
 import workspace from "../gym-admin/GymAdminDashboard.module.css";
+import type { FinalResultsAudience } from "../../lib/finalResultsApi.ts";
 import DownloadResultsDialog from "./DownloadResultsDialog.tsx";
 import styles from "./DownloadResults.module.css";
 
 /**
- * US-037: Download results, for a Gym Admin, on an ended competition's leaderboard. The page says
- * which file was downloaded until the Gym Admin leaves it.
+ * US-037: Download results, on an ended competition's leaderboard for a Gym Admin, and on a
+ * Climber's final leaderboard. The page says which file was downloaded until they leave it.
  */
-export default function DownloadResults({ competitionId }: { competitionId: string }) {
+export default function DownloadResults({ competitionId, audience = "manage" }: { competitionId: string; audience?: FinalResultsAudience }) {
   const [open, setOpen] = useState(false);
   const [downloaded, setDownloaded] = useState("");
   return <>
@@ -16,7 +17,7 @@ export default function DownloadResults({ competitionId }: { competitionId: stri
       <span className={styles.hint}>Save the final rankings as a PDF, a spreadsheet (CSV) or an image.</span>
     </div>
     <DownloadedNotice fileName={downloaded} />
-    {open && <DownloadResultsDialog competitionId={competitionId} onClose={() => setOpen(false)} onDownloaded={fileName => { setDownloaded(fileName); setOpen(false); }} />}
+    {open && <DownloadResultsDialog competitionId={competitionId} audience={audience} onClose={() => setOpen(false)} onDownloaded={fileName => { setDownloaded(fileName); setOpen(false); }} />}
   </>;
 }
 

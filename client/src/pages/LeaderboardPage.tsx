@@ -74,7 +74,8 @@ function LeaderboardWorkspace({ competitionId, audience, returnTo, onFinal }: { 
         {error instanceof ApiError && error.status === 401 && <Link className={workspace.secondary} to="/login">Sign in</Link>}</div></section>}
     {!board && refreshing && !startsAt && <p className={workspace.panel} role="status">Loading leaderboard…</p>}
     {board && <>
-      {final && <p className={styles.finalNotice} role="status">{fromClosedScorecard ? "This competition is over, so your scorecard is closed. These are the final results." : "This competition is over. These are the final results."}</p>}
+      {final && <div className={styles.finalNotice}><p role="status">{fromClosedScorecard ? "This competition is over, so your scorecard is closed. These are the final results." : "This competition is over. These are the final results."}</p>
+        <DownloadResults competitionId={competitionId} audience="climber" /></div>}
       <ScoringCloses competition={board.competition} onDue={refresh} warning={audience === "climber" ? { competitionId, scorecardPath: eventTool("scorecard") ?? `/my-events/${encodeURIComponent(competitionId)}/scorecard` } : undefined} />
       {live !== "live" && <div className={styles.interrupted}><p>Showing the last loaded standings. They may change while live updates are unavailable.</p><button className={workspace.secondary} type="button" onClick={reconnect} disabled={refreshing}>Reconnect live updates</button></div>}
       <PhoneFold name="leaderboard-overview" about="Competition details" label={board.competition.name} summary={chooses ? `Showing ${selected ? selected.name : "all divisions"}` : own ? `Your division: ${own.name}` : undefined}>

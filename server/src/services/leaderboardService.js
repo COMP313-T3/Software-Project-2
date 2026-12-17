@@ -290,6 +290,40 @@ async function checkPublicAccess(competition) {
   if (!isPublic(competition, gym)) throw leaderboardNotPublic();
 }
 
+/**
+ * A Climber sees a competition's leaderboard when they registered for it, or when it's public.
+ *
+ * @returns {Promise<boolean>} Whether the Climber registered for it.
+ * @throws {AppError} 404 REGISTRATION_NOT_FOUND when they didn't and it isn't public.
+ */
+async function checkClimberAccess(competition, climberId) {
+  const registered = await Registration.exists({ competitionId: competition._id, climberId });
+  if (!registered) {
+    try {
+      await checkPublicAccess(competition);
+    } catch (error) {
+      // A competition the Climber could find, but isn't registered for, says so.
+      throw error.code === "LEADERBOARD_NOT_PUBLIC" ? notRegistered() : error;
+    }
+  }
+  return Boolean(registered);
+}
+
+/**
+ * A competition's results are final only once a published competition has ended: until then they
+ * can still change, and a draft or a cancelled competition has no final results at all (US-037).
+ */
+async function finalRankings(competition) {
+  if (competition.status === COMPETITION_STATUS.DRAFT) {
+    throw finalResultsUnavailable("This competition is still a draft, so it has no final results.");
+  }
+  if (competition.status === COMPETITION_STATUS.CANCELLED) {
+    throw finalResultsUnavailable("This competition was cancelled, so it has no final results.");
+  }
+  if (!hasEnded(competition)) throw competitionNotEnded(competition);
+  return presentFinal(await calculate(competition));
+}
+
 async function checkDivision(competition, divisionId) {
   if (!divisionId) return;
   const division = await Division.exists({ _id: divisionId, competitionId: competition._id });
@@ -332,15 +366,7 @@ export async function getClimberLeaderboard(climberId, competitionId, { division
   const competition = await Competition.findById(competitionId, COMPETITION_FIELDS).lean();
   if (!competition || competition.status === COMPETITION_STATUS.DRAFT) throw competitionNotFound();
 
-  const registered = await Registration.exists({ competitionId: competition._id, climberId });
-  if (!registered) {
-    try {
-      await checkPublicAccess(competition);
-    } catch (error) {
-      // A competition the Climber could find, but isn't registered for, says so.
-      throw error.code === "LEADERBOARD_NOT_PUBLIC" ? notRegistered() : error;
-    }
-  }
+  const registered = await checkClimberAccess(competition, climberId);
   assertStarted(competition, registered ? undefined : { opens: PUBLIC_OPENS });
   await checkDivision(competition, divisionId);
   return present(await calculate(competition), LEADERBOARD_AUDIENCE.CLIMBER, {
@@ -371,9 +397,7 @@ export async function getPublicLeaderboard(competitionId, { divisionId } = {}) {
 }
 
 /**
- * The final rankings of one of the Gym Admin's competitions, for them to download (US-037). They
- * are final only once a published competition has ended: until then results can still change, and
- * a draft or a cancelled competition has no final results at all.
+ * The final rankings of one of the Gym Admin's competitions, for them to download (US-037).
  *
  * @param {{ _id: unknown }[]} gyms The active gyms the user administers, from requireGymAdmin.
  * @param {string} competitionId The validated competition ID.
@@ -382,15 +406,27 @@ export async function getPublicLeaderboard(competitionId, { divisionId } = {}) {
  *   cancelled competition, or 409 COMPETITION_NOT_ENDED before the end time.
  */
 export async function getFinalResults(gyms, competitionId) {
-  const competition = await findManagedCompetition(gyms, competitionId, FINAL_RESULTS_FIELDS);
-  if (competition.status === COMPETITION_STATUS.DRAFT) {
-    throw finalResultsUnavailable("This competition is still a draft, so it has no final results.");
-  }
-  if (competition.status === COMPETITION_STATUS.CANCELLED) {
-    throw finalResultsUnavailable("This competition was cancelled, so it has no final results.");
-  }
-  if (!hasEnded(competition)) throw competitionNotEnded(competition);
-  return presentFinal(await calculate(competition));
+  return finalRankings(await findManagedCompetition(gyms, competitionId, FINAL_RESULTS_FIELDS));
+}
+
+/**
+ * The final rankings of a competition, for a Climber to download from their final leaderboard
+ * (US-037). They're the rankings that page already shows them, so the Climber needs the same
+ * access as for the leaderboard: they registered for the competition, or its leaderboard is public.
+ *
+ * @param {string} climberId The Climber, from the access token.
+ * @param {string} competitionId The validated competition ID.
+ * @returns {Promise<object>} The final rankings (see presentFinal).
+ * @throws {AppError} 404 COMPETITION_NOT_FOUND for a missing or draft competition, 404
+ *   REGISTRATION_NOT_FOUND when the Climber isn't registered and it isn't public, 409
+ *   FINAL_RESULTS_UNAVAILABLE for a cancelled competition, or 409 COMPETITION_NOT_ENDED before the
+ *   end time.
+ */
+export async function getClimberFinalResults(climberId, competitionId) {
+  const competition = await Competition.findById(competitionId, FINAL_RESULTS_FIELDS).lean();
+  if (!competition || competition.status === COMPETITION_STATUS.DRAFT) throw competitionNotFound();
+  await checkClimberAccess(competition, climberId);
+  return finalRankings(competition);
 }
 
 // ---------- live updates ----------

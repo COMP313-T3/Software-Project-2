@@ -1756,7 +1756,7 @@ Errors: those of PUT, and 404 `RESULT_NOT_FOUND` when there's no result.
 
 ### 1.13 Leaderboard and scorecard queries
 
-The leaderboards of a Climber, a Gym Administrator, and the public (US-020, US-032), the Climber's scorecard (US-031), where the Climber also records their own results, and the final results a Gym Administrator downloads (US-037).
+The leaderboards of a Climber, a Gym Administrator, and the public (US-020, US-032), the Climber's scorecard (US-031), where the Climber also records their own results, and the final results a Gym Administrator or a Climber downloads (US-037).
 
 Until a PUBLISHED competition's start (`startsAt`, Section 1.10), both routes below answer a Climber 409 `COMPETITION_NOT_STARTED`, after the checks that decide whether the Climber may see the competition at all:
 
@@ -2027,6 +2027,15 @@ Response:
 ```
 
 Errors: 404 `COMPETITION_NOT_FOUND` for a competition of another gym, 409 `COMPETITION_NOT_ENDED` before the end time, with `details.endsAt`, and 409 `FINAL_RESULTS_UNAVAILABLE` for a draft or a cancelled competition.
+
+#### GET /api/competitions/{competitionId}/final-results
+
+The same final rankings for a CLIMBER, who downloads them from their final leaderboard (US-037). They are the rankings that page shows, so the Climber needs the same access as for it: they registered for the competition, with any registration status, or its leaderboard is public.
+
+- It answers only once the competition is PUBLISHED and its end time has passed, with the same body as GET /api/gym-admin/competitions/{competitionId}/final-results.
+- It's sent with `Cache-Control: no-store`, like the Climber's other competition requests.
+
+Errors: 404 `COMPETITION_NOT_FOUND` for a missing or draft competition, 404 `REGISTRATION_NOT_FOUND` when the Climber isn't registered and the leaderboard isn't public, 409 `COMPETITION_NOT_ENDED` before the end time, with `details.endsAt`, 409 `FINAL_RESULTS_UNAVAILABLE` for a cancelled competition, and 403 for any role but CLIMBER.
 
 #### GET /api/leaderboards/{competitionId}
 

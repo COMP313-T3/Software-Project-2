@@ -1,7 +1,7 @@
 import { fileSlug } from "./fileNames.ts";
 import { finalClimberName, type FinalDivision, type FinalResults } from "./finalResultsApi.ts";
 
-/** US-037: the three files a Gym Admin can download from the final rankings. */
+/** US-037: the three files a Gym Admin or a Climber can download from the final rankings. */
 export type ResultsFormat = "pdf" | "csv" | "png";
 export interface ResultsChoice {
   format: ResultsFormat;

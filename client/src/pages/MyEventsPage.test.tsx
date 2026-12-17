@@ -361,7 +361,7 @@ describe("AC-024 the warnings before the end, and the event after it", () => {
     const tools = screen.getByRole("region", { name: "Event tools" });
     expect(within(tools).queryByRole("link", { name: "My scorecard" })).toBeNull();
     expect(within(tools).getByRole("link", { name: "Final leaderboard" }).getAttribute("href")).toBe(`/my-events/${id}/leaderboard`);
-    expect(tools.textContent).toContain("This competition is over, so your scorecard is closed. Your final place is on the final leaderboard.");
+    expect(tools.textContent).toContain("This competition is over, so your scorecard is closed. Your final place is on the final leaderboard, where you can also download the final results.");
     expect(tools.textContent).toContain("open the final leaderboard and choose Topo");
     expect(screen.queryByRole("alertdialog")).toBeNull();
   });

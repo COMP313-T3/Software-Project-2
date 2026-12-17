@@ -582,14 +582,29 @@ describe("US-037 Download results on the leaderboard", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Download CSV" }));
     expect((await screen.findByText("Results downloaded: brian-boulder-open-final-results.csv")).getAttribute("role")).toBe("status");
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(getFinalResults).toHaveBeenCalledWith(id, expect.any(AbortSignal));
+    expect(getFinalResults).toHaveBeenCalledWith(id, "manage", expect.any(AbortSignal));
   });
 
-  it("doesn't offer it on a Climber's final leaderboard", async () => {
+  const climber = () => vi.mocked(sessionApi.fetchCurrentUser).mockResolvedValue({ userId: "climber", email: "climber@example.com", role: "CLIMBER", session: { expiresIn: 3600, limitReached: false } });
+
+  it("offers it with the final results on a Climber's final leaderboard, and downloads the Climber's final results", async () => {
     snapshot.board = { ...boardFixture("climber"), competition: { ...boardFixture("climber").competition, ended: true } };
-    vi.mocked(sessionApi.fetchCurrentUser).mockResolvedValue({ userId: "climber", email: "climber@example.com", role: "CLIMBER", session: { expiresIn: 3600, limitReached: false } });
-    renderPage(`/competitions/${id}/leaderboard`); await ready();
-    expect(screen.getByText("This competition is over. These are the final results.")).toBeTruthy();
+    climber(); renderPage(`/competitions/${id}/leaderboard`); await ready();
+    const notice = screen.getByText("This competition is over. These are the final results.").parentElement!;
+    fireEvent.click(within(notice).getByRole("button", { name: "Download results" }));
+    const dialog = await screen.findByRole("dialog", { name: "Download final results" });
+    fireEvent.click(await within(dialog).findByRole("button", { name: "Download PDF" }));
+    expect(await within(notice).findByText("Results downloaded: brian-boulder-open-final-results.pdf")).toBeTruthy();
+    expect(getFinalResults).toHaveBeenCalledWith(id, "climber", expect.any(AbortSignal));
+  });
+
+  it("doesn't offer it to a Climber before the end, or on the public leaderboard", async () => {
+    snapshot.board = boardFixture("climber");
+    climber(); renderPage(`/competitions/${id}/leaderboard`); await ready();
+    expect(screen.queryByRole("button", { name: "Download results" })).toBeNull();
+    cleanup();
+    snapshot.board = { ...boardFixture("public"), competition: { ...boardFixture("public").competition, ended: true } };
+    renderPage(`/leaderboards/${id}`); await ready();
     expect(screen.queryByRole("button", { name: "Download results" })).toBeNull();
   });
 });

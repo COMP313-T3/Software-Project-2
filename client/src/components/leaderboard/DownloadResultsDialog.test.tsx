@@ -24,11 +24,17 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); onClose.mockReset(); onDownloaded.mockReset(); });
 
 describe("US-037 the Download final results dialog", () => {
+  it("reads a Climber's final results when a Climber opens it", async () => {
+    render(<DownloadResultsDialog competitionId={id} audience="climber" onClose={onClose} onDownloaded={onDownloaded} />);
+    await ready();
+    expect(getFinalResults).toHaveBeenCalledExactlyOnceWith(id, "climber", expect.any(AbortSignal));
+  });
+
   it("reads the final results when it opens, and offers a PDF, a CSV or a picture with a preview", async () => {
     openDialog();
     expect(screen.getByRole("status").textContent).toBe("Loading the final results…");
     await ready();
-    expect(getFinalResults).toHaveBeenCalledWith(id, expect.any(AbortSignal));
+    expect(getFinalResults).toHaveBeenCalledWith(id, "manage", expect.any(AbortSignal));
     expect(screen.getByRole("dialog", { name: "Download final results" })).toBeTruthy();
     expect(screen.getByText("Brian Boulder Open · Nov 5, 2026 · Brian Test Gym")).toBeTruthy();
     expect((screen.getByRole("radio", { name: /PDF document/ }) as HTMLInputElement).checked).toBe(true);

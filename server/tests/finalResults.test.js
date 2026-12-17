@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { errorHandler } from "../src/middleware/errorHandler.js";
 import { Competition } from "../src/models/Competition.js";
 import { Gym } from "../src/models/Gym.js";
+import { createCompetitionRoutes } from "../src/routes/competitionRoutes.js";
 import { createGymAdminRoutes } from "../src/routes/gymAdminRoutes.js";
 import {
   CLIMBERS,
@@ -186,6 +187,81 @@ describe("US-037 final results API", () => {
     expect((await read(undefined, "CLIMBER")).status).toBe(403);
 
     const invalid = await read("/api/gym-admin/competitions/not-an-id/final-results");
+    expect(invalid.status).toBe(400);
+    expect(invalid.body.error).toBe("VALIDATION_ERROR");
+  });
+});
+
+describe("US-037 final results for a Climber's final leaderboard", () => {
+  function climberApi(userId, role) {
+    const auth = {
+      accessTokens: { verify: vi.fn(async () => ({ userId, role, sessionId: "session-id" })) },
+      sessions: { findActive: vi.fn(async () => ({})), recordRequest: vi.fn(async () => ({})) },
+    };
+    const app = express();
+    app.use(express.json());
+    app.use("/api/competitions", createCompetitionRoutes({ auth }));
+    app.use(errorHandler);
+    return app;
+  }
+  const readAsClimber = (climber = CLIMBERS.sam, { role = "CLIMBER", path = `/api/competitions/${COMPETITION}/final-results` } = {}) =>
+    request(climberApi(climber._id, role)).get(path).set("Authorization", "Bearer test.access.token");
+
+  it("answers a registered Climber the same final rankings the Gym Admin downloads", async () => {
+    const [climber, admin] = await Promise.all([readAsClimber(), read()]);
+
+    expect(climber.status).toBe(200);
+    expect(climber.headers["cache-control"]).toBe("no-store");
+    expect(climber.body).toEqual(admin.body);
+  });
+
+  it("answers every Climber the leaderboard shows the final rankings to, whatever their registration status", async () => {
+    for (const climber of [CLIMBERS.max, CLIMBERS.pat, CLIMBERS.ola]) {
+      expect((await readAsClimber(climber)).status).toBe(200);
+    }
+  });
+
+  it("answers a Climber who didn't register only when the competition's leaderboard is public", async () => {
+    const hidden = await readAsClimber(CLIMBERS.una);
+
+    expect(hidden.status).toBe(404);
+    expect(hidden.body.error).toBe("REGISTRATION_NOT_FOUND");
+
+    data.competitions[0].publicLeaderboard = true;
+    expect((await readAsClimber(CLIMBERS.una)).status).toBe(200);
+  });
+
+  it("refuses them before the end time, and says when they can be downloaded", async () => {
+    vi.setSystemTime(BEFORE_THE_END);
+
+    const response = await readAsClimber();
+
+    expect(response.status).toBe(409);
+    expect(response.body.error).toBe("COMPETITION_NOT_ENDED");
+    expect(response.body.message).toBe(
+      "This competition ends on November 14, 2026 at 6:00 p.m. Its final results can be downloaded then.",
+    );
+  });
+
+  it("finds no draft, and has no final results for a cancelled competition", async () => {
+    data.competitions[0].status = "DRAFT";
+    const draft = await readAsClimber();
+    expect(draft.status).toBe(404);
+    expect(draft.body.error).toBe("COMPETITION_NOT_FOUND");
+
+    data.competitions[0].status = "CANCELLED";
+    const cancelled = await readAsClimber();
+    expect(cancelled.status).toBe(409);
+    expect(cancelled.body).toMatchObject({
+      error: "FINAL_RESULTS_UNAVAILABLE",
+      message: "This competition was cancelled, so it has no final results.",
+    });
+  });
+
+  it("refuses a Gym Admin on the Climber's address, and an address that isn't a competition ID", async () => {
+    expect((await readAsClimber(CLIMBERS.sam, { role: "GYM_ADMIN" })).status).toBe(403);
+
+    const invalid = await readAsClimber(CLIMBERS.sam, { path: "/api/competitions/not-an-id/final-results" });
     expect(invalid.status).toBe(400);
     expect(invalid.body.error).toBe("VALIDATION_ERROR");
   });

@@ -1,5 +1,5 @@
 # TopSend Spec
-_Version: 1.4 | Owner: TopSend Team | Status: Draft | Last Updated: 2026-11-19_
+_Version: 1.6 | Owner: TopSend Team | Status: Draft | Last Updated: 2026-12-17_
 
 ## 1. Problem Statement
 
@@ -266,11 +266,11 @@ The project has 14 approved functional requirements, aligned to the requirement 
 - Linked Acceptance Criteria: AC-018, AC-019, AC-022
 
 ### FR-013: Final results downloads
-- Inputs: the competition, the Gym Administrator's choice of format (PDF, CSV, or PNG), every division or one division, and for a PDF or a CSV whether to include sends, flashes, and attempts to tops, and for a PDF whether to include the gym, date, times, address, and scoring format
-- Preconditions: the user is a GYM_ADMIN of the competition's gym, and the competition is PUBLISHED and its end time has passed
-- Behavior: the leaderboard and the competition's page in Competition History offer Download results once the competition has ended. It opens a dialog with the format, the divisions, what to include, the file name, and a preview of the file. The final rankings come from the API, ranked by the same rules as the leaderboard, and the web app makes the file in the browser: a PDF results sheet on Letter pages, a CSV with one row for each ranked Climber, or a 1080 by 1080 pixel PNG picture of the top three Climbers in each chosen division. The file is named after the competition, and the page says which file was downloaded
+- Inputs: the competition, the Gym Administrator's or the Climber's choice of format (PDF, CSV, or PNG), every division or one division, and for a PDF or a CSV whether to include sends, flashes, and attempts to tops, and for a PDF whether to include the gym, date, times, address, and scoring format
+- Preconditions: the user is a GYM_ADMIN of the competition's gym, or a CLIMBER who registered for it or can see its public leaderboard, and the competition is PUBLISHED and its end time has passed
+- Behavior: the leaderboard and the competition's page in Competition History offer Download results once the competition has ended, and so does a Climber's final leaderboard, with the final results notice. It opens a dialog with the format, the divisions, what to include, the file name, and a preview of the file. The final rankings come from the API, ranked by the same rules as the leaderboard, and the web app makes the file in the browser: a PDF results sheet on Letter pages, a CSV with one row for each ranked Climber, or a 1080 by 1080 pixel PNG picture of the top three Climbers in each chosen division. The file is named after the competition, and the page says which file was downloaded
 - Outputs / side effects: a downloaded file. Nothing is saved in TopSend, and no official result changes
-- Error cases: competition not ended yet, draft or cancelled competition, competition of another gym, final results unavailable, a browser that can't make the file
+- Error cases: competition not ended yet, draft or cancelled competition, competition of another gym, a Climber who isn't registered for a competition whose leaderboard isn't public, final results unavailable, a browser that can't make the file
 - Priority: Should
 - Linked User Stories: US-037
 - Linked Acceptance Criteria: AC-025
@@ -399,7 +399,7 @@ Given an ADMIN, GYM_ADMIN, or CLIMBER who hasn't seen the onboarding tutorial, w
 Given a registered CLIMBER and a published competition that is on, when 15 minutes and then 5 minutes are left before its end time, then a warning opens on their event, scorecard, or leaderboard, once each, saying when scoring closes and that their scorecard closes then. When the end time arrives, then a Climber on their scorecard is moved to the final leaderboard without the page being reloaded, and the scorecard can't be opened again, whether by going back, by its address, or by reloading, because the server refuses it from the end time. The final leaderboard shows the standings of every division, the Climber's own division first, with their own name and place highlighted.
 
 ### AC-025: Final results download
-Given a GYM_ADMIN of a published competition that has ended, when they choose Download results on its leaderboard or on its page in Competition History, then they can choose a PDF, a CSV, or a PNG image, every division or one division, and see a preview before downloading. The file has the same positions, shared places, and totals as the final leaderboard, is named after the competition, and has no email addresses or account IDs. Before the end, and for a draft or a cancelled competition, Download results isn't offered and the server refuses the final results.
+Given a GYM_ADMIN of a published competition that has ended, when they choose Download results on its leaderboard or on its page in Competition History, then they can choose a PDF, a CSV, or a PNG image, every division or one division, and see a preview before downloading. The file has the same positions, shared places, and totals as the final leaderboard, is named after the competition, and has no email addresses or account IDs. Before the end, and for a draft or a cancelled competition, Download results isn't offered and the server refuses the final results. Given a CLIMBER who registered for the competition, or any CLIMBER when its leaderboard is public, the same Download results is on their final leaderboard once it has ended, and the server refuses a Climber who can't see that leaderboard.
 
 ### AC-026: Add My Events to a calendar
 Given a CLIMBER with upcoming registered competitions, when they choose Add to calendar on one of them in My Events or on its event page, then they can add it with Google Calendar, Apple Calendar, Outlook, or a calendar file, and the entry has its name, its start and end in Toronto time, the gym and its address, their registration status and division, and a link back to the event. When they choose Add all to calendar, they can download every chosen competition in one calendar file, with the reminders they chose, or keep their calendar in sync through a private calendar link, which shows only their own competitions, follows changes, cancellations, and new registrations, and stops working when they replace it or their account is deactivated.
@@ -418,7 +418,7 @@ Given a CLIMBER with upcoming registered competitions, when they choose Add to c
 | Timed access | A Climber who opens the leaderboard before the start time sees the countdown instead |
 | Timed access | A Climber who sends a result after the end time is told the competition is over, and their results stay as they were |
 | Onboarding | A new Climber's first visit opens the tutorial, and a skipped tutorial stays closed on another device |
-| Final results | A Gym Admin downloads the final rankings as a CSV after the end, and asking for them before the end is refused |
+| Final results | A Gym Admin downloads the final rankings as a CSV after the end, a Climber downloads them as a PDF from their final leaderboard, and asking for them before the end is refused |
 | Calendar | A Climber's synced calendar shows a competition's new start time, and a replaced calendar link stops working |
 
 ## 9. Architecture and Technical Requirements
@@ -791,7 +791,7 @@ A VISITOR has no account, so VISITOR is never stored as a role.
 - A Climber can only record their own results: the server takes the Climber from the access token, never from the request.
 - A live page update says only what kind of data changed. The page reads the data through the API, which checks the user's access again, so the update never shows a user anything they can't open. A connection is closed when its login ends.
 - A Climber's private calendar link is a random token of 192 bits that only reads their own competitions. It's kept out of every other answer, replacing it stops the old link at once, and the link stops working when the account is deactivated. The calendar it answers is never cached, and a network can ask for links at most 600 times an hour.
-- Final results are refused by the server until the competition's end time, and only a Gym Administrator of the competition's gym can read them. A downloaded file has no email address or account ID, and a CSV cell that starts with =, +, -, @, a tab, or a carriage return is written as text, so a spreadsheet never runs it as a formula.
+- Final results are refused by the server until the competition's end time, and only a Gym Administrator of the competition's gym, or a Climber who can see its final leaderboard, can read them. A downloaded file has no email address or account ID, and a CSV cell that starts with =, +, -, @, a tab, or a carriage return is written as text, so a spreadsheet never runs it as a formula.
 
 ## 14. Review Gates
 
@@ -823,6 +823,12 @@ The main traceability anchors are:
 This file is the approved baseline for implementation planning and should be reviewed before coding begins.
 
 ## 16. Change Log
+
+### Version 1.6 (2026-12-17): fix from the final release testing
+
+| Change | Where it's specified | Stories |
+|---|---|---|
+| A Climber downloads a competition's final rankings, once it has ended, as a PDF, a CSV, or a PNG image, from their final leaderboard, for a competition they registered for or one whose leaderboard is public | FR-013, AC-025, Section 13 | US-037 |
 
 ### Version 1.5 (2026-12-15): final release features
 
