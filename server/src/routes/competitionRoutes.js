@@ -45,6 +45,8 @@ import { ownResultSchema, scorecardResultParamsSchema } from "../schemas/scoreca
  * GET /:competitionId/registration: the Climber's own registration status for it (US-029).
  * GET /:competitionId/leaderboard: its live standings, with the Climber's own place, for a
  *   competition they registered for or one with a public leaderboard (US-020, US-032).
+ * GET /:competitionId/final-results: its final rankings once it has ended, for the same Climbers,
+ *   to download as a PDF, a CSV or an image from their final leaderboard (US-037).
  * GET /:competitionId/scorecard: the Climber's own digital scorecard for a competition they
  *   registered for: its problems, with their official result on each (US-031). Live updates come
  *   over Socket.IO (realtime/scorecardSocket.js).
@@ -112,6 +114,11 @@ export function createCompetitionRoutes({ auth, googleMapsServerKey = "", routeA
     validateParams(competitionIdParamsSchema),
     validateQuery(leaderboardQuerySchema),
     leaderboardController.getClimberLeaderboard,
+  );
+  router.get(
+    "/:competitionId/final-results",
+    validateParams(competitionIdParamsSchema),
+    leaderboardController.getClimberFinalResults,
   );
   router.get(
     "/:competitionId/scorecard",
