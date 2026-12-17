@@ -140,7 +140,7 @@ function EventsWorkspace({ id, tool }: { id: string; tool?: EventTool }) {
             {canAddToCalendar(selected) && <AddToCalendar event={selected} onMessage={showCalendarMessage} />}</div>
           <CalendarNotice message={calendarMessage} />
           {waiting && <p id="event-tools-locked" className={styles.locked}>Your scorecard and the live leaderboard open when the competition starts. Until then you can check your registration status.</p>}
-          {over && <p className={styles.locked}>This competition is over, so your scorecard is closed. Your final place is on the final leaderboard.</p>}
+          {over && <p className={styles.locked}>This competition is over, so your scorecard is closed. Your final place is on the final leaderboard, where you can also download the final results.</p>}
           {!waiting && selected.competition.status !== "DRAFT" && <p className={styles.muted}>For advice from the AI Route Assistant, open {over ? "the final leaderboard" : "your scorecard or the live leaderboard"} and choose Topo, the Ask AI button at the bottom of the screen.</p>}
           <p className={styles.opened} role="status">{ended && over ? "The competition is over. Your scorecard is closed, and the final leaderboard has the results." : opened && !waiting ? "The competition has started. Your scorecard and the live leaderboard are open." : ""}</p>
           {selected.competition.status === "DRAFT" && <p>The leaderboard and your scorecard are unavailable while this event is a draft.</p>}
