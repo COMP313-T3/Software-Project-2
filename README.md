@@ -1,4 +1,3 @@
-
 # TopSend
 
 TopSend is our Software Development Project II (COMP313) application for managing local bouldering competitions.
@@ -66,6 +65,7 @@ TopSend includes the features completed during Iterations 1 and 2.
 - Route statistics showing completion rate, average attempts, and flash rate
 - Competition history with past results and final leaderboards
 - Public leaderboard support through the API
+- Download final competition rankings in PDF, CSV, and PNG formats
 
 > Public leaderboard visibility can be configured through the API. The web application does not currently have a switch for this setting.
 
@@ -94,6 +94,65 @@ TopSend includes the features completed during Iterations 1 and 2.
 - View rankings for the climber's division
 - Live scorecard and leaderboard updates
 - Mobile-friendly layouts with collapsible sections
+- Add individual or multiple upcoming competitions to a personal calendar
+- Download competitions as an iCalendar (.ics) file
+- Calendar synchronization through a private calendar link
+- Competition calendar reminders
+
+## Download Competition Ranking Results
+
+Gym Administrators can download the final competition rankings once a published competition has ended.
+
+The download feature is available through the Leaderboard and Competition History pages.
+
+The available formats include:
+
+- PDF
+- CSV
+- PNG
+
+Gym Administrators can:
+
+- Select which divisions to include
+- Select which information to include
+- Customize the file name
+- Preview the results before downloading
+
+The PDF includes division rankings and page numbers.
+
+The CSV includes one row per Climber, while the PNG shows the top three Climbers in each selected division.
+
+The downloaded results use the existing leaderboard rankings and do not include private account information.
+
+The CSV export also includes protection against spreadsheet formula injection.
+
+## Add My Events to Calendar
+
+Climbers can add their registered upcoming competitions to their personal calendar through My Events.
+
+The available calendar options include:
+
+- Google Calendar
+- Apple Calendar
+- Outlook
+- iCalendar (.ics) file
+
+Climbers can:
+
+- Add individual competitions to their calendar
+- Add multiple competitions at once
+- Select which competitions to include
+- Choose reminders before a competition starts
+- Download competitions as a calendar file
+- Copy a private calendar link
+- Keep their calendar updated through a calendar subscription
+- Generate a new private calendar link when needed
+
+When a new private calendar link is generated, the previous link will no longer work.
+
+Draft competitions are not included in the calendar, while cancelled competitions are marked as cancelled.
+
+This feature helps Climbers keep track of their upcoming competitions and avoid missing events.
 
 ## AI Route Assistant
 
@@ -718,6 +777,63 @@ All executed frontend and backend automated tests passed during our final Iterat
 
 We also completed manual testing to check the main application features and user workflows.
 
+## Additional Feature Testing
+
+After adding US-037 and US-038, we also added more automated tests to check the new features.
+
+### US-037 - Download Competition Ranking Results
+
+The new tests covered:
+
+- Final competition results API
+- Gym Administrator permissions
+- Competition status and timing
+- PDF, CSV, and PNG exports
+- Download Results dialog
+- Leaderboard and Competition History pages
+- CSV formula injection protection
+
+The reported test results were:
+
+- Frontend: 2784 passed
+- Backend: 1452 passed
+- Failed: 0
+
+**Result: PASS**
+
+### US-038 - Add My Events to Calendar
+
+The new tests covered:
+
+- Private calendar link generation
+- Calendar link replacement
+- iCalendar (.ics) files
+- Calendar reminders
+- Individual and multiple competition downloads
+- Add to Calendar menu
+- Add All to Calendar dialog
+- My Events integration
+
+The reported test results were:
+
+- Frontend: 2816 passed
+- Backend: 1468 passed
+- Failed: 0
+
+**Result: PASS**
+
+### Updated Automated Test Results
+
+Based on the latest reported test results for US-038:
+
+| Category | Passed | Failed |
+|----------|--------|--------|
+| Frontend | 2816 | 0 |
+| Backend | 1468 | 0 |
+| **Total** | **4284** | **0** |
+
+**Overall Result: PASS**
+
 ---
 
 # GitHub Actions CI
@@ -890,6 +1006,8 @@ These documents contain the technical specifications, implementation plans, doma
 - Check your Git branch before making changes.
 - Make sure your local changes are saved before pulling or merging updates.
 - Use Pull Requests when merging into shared branches.
+- Keep private calendar subscription links secure.
+- Generate a new calendar link if the previous link is shared by mistake.
 
 ---
 
@@ -930,9 +1048,22 @@ This included:
 - System settings and maintenance mode
 - UI and mobile layout improvements
 - Live updates
+- Download Competition Ranking Results (US-037)
+- Add My Events to Calendar (US-038)
 - Bug fixes and final testing
 
 We also updated the project documentation and completed the automated and manual testing.
+
+### Additional Features and Bug Fixes
+
+For the final submission, we added two more User Stories to provide additional functionality for Gym Administrators and Climbers.
+
+- **US-037 - Download Competition Ranking Results:** Allows Gym Administrators to download final competition rankings in PDF, CSV, and PNG formats.
+- **US-038 - Add My Events to Calendar:** Allows Climbers to add their upcoming competitions to their personal calendar, download calendar files, and use a private calendar subscription link.
+
+During testing, we also identified an issue where the Download Results option was missing from the Climber's Final Leaderboard page.
+
+This was identified as a separate bug fix to allow Climbers to download their final competition results through My Events.
 
 ### Final Iteration 2 Testing
 
@@ -946,6 +1077,15 @@ We also updated the project documentation and completed the automated and manual
 The Iteration 2 automated tests completed with no failures, and our final manual testing was completed successfully.
 
 The `release/iteration-2` branch is ready for final review and merging into `main`.
+
+### Updated Testing After Additional Features
+
+- Frontend: 2816 passed
+- Backend: 1468 passed
+- Total: 4284 passed
+- Failed: 0
+
+Based on the reported test results, all automated tests passed after the addition of US-037 and US-038.
 
 ---
 
