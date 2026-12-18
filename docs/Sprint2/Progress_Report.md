@@ -63,8 +63,8 @@ These are the User Stories included in our Iteration 2 work:
 | US-032 | Ranking and Leaderboard | Gabriel |
 | US-033 | Climber AI Route Assistant | Gabriel |
 | US-036 | Visitor Landing Page | Gabriel |
-| US-037 | Download Competition Ranking Results | Not specified |
-| US-038 | Add My Events to Calendar | Not specified |
+| US-037 | Download Competition Ranking Results | Gabriel |
+| US-038 | Add My Events to Calendar | Gabriel|
 
 A total of **17 User Stories** are included in our Iteration 2 work.
 
