@@ -33,6 +33,8 @@ During Sprint 2, we mainly worked on:
 - Mobile UI improvements
 - Live updates and reconnect handling
 - Onboarding tips and other UI improvements
+- Download Competition Ranking Results
+- Add My Events to Calendar
 
 Sprint 1 focused more on setting up competitions and allowing Climbers to discover and register for events.
 
@@ -61,8 +63,10 @@ The following User Stories were selected for Iteration 2.
 | US-032 | Ranking and Leaderboard | High | GABRIEL | Sprint 2 | Done |
 | US-033 | Climber AI Route Assistant | High | GABRIEL | Sprint 2 | Done |
 | US-036 | Visitor Landing Page | Low | GABRIEL | Sprint 2 | Done |
+| US-037 | Download Competition Ranking Results | High | Not specified | Sprint 2 | Done |
+| US-038 | Add My Events to Calendar | Medium | Not specified | Sprint 2 | Done |
 
-A total of **15 User Stories** were included in Sprint 2.
+A total of **17 User Stories** were included in Sprint 2.
 
 The onboarding tips were also worked on during Sprint 2, but we did not count them as a separate User Story because they are more of a UI and user experience improvement.
 
@@ -218,6 +222,47 @@ During the competition, a countdown shows how much time is left before scoring c
 The system also gives warnings 15 minutes and 5 minutes before the competition ends.
 
 After the competition ends, the Climber can view the final leaderboard.
+
+---
+
+### Download Competition Ranking Results - US-037
+
+We added a feature that allows Gym Administrators to download the final competition rankings after a competition has ended.
+
+The Gym Admin can:
+
+- Download results from the Leaderboard or Competition History
+- Choose between PDF, CSV, and PNG formats
+- Select which divisions to include
+- Select which information to include
+- Customize the file name
+- Preview the results before downloading
+
+The PDF includes division rankings and page numbers.
+
+The CSV includes one row per Climber, while the PNG shows the top three Climbers in each selected division.
+
+The downloaded results use the existing leaderboard rankings and do not include private account information.
+
+We added this feature so Gym Administrators can easily review, share, print, and keep a record of their competition results.
+
+---
+
+### Add My Events to Calendar - US-038
+
+We also added a feature that allows Climbers to add their registered upcoming competitions to their personal calendar through My Events.
+
+The Climber can:
+
+- Add an individual competition to their calendar
+- Add multiple upcoming competitions at once
+- Use Google Calendar, Apple Calendar, or Outlook
+- Download an iCalendar (.ics) file
+- Select reminders before a competition starts
+- Use a private calendar link to keep their calendar updated
+- Generate a new private calendar link when needed
+
+This makes it easier for Climbers to keep track of their upcoming competitions and avoid missing events.
 
 ---
 
@@ -449,6 +494,9 @@ We are checking things like:
 - If mobile layouts work properly
 - If competition timing works
 - If the AI follows its restrictions
+- If competition rankings can be downloaded in different file formats
+- If Climbers can add individual or multiple competitions to their calendar
+- If calendar synchronization and reminders work properly
 
 If we find an issue, we fix it and test the feature again.
 
@@ -467,6 +515,12 @@ Our basic process is:
 5. Check that the change did not break another part of the system.
 
 We are still doing this as part of the Iteration 2 work before the final submission.
+
+### Download Results Access Fix
+
+During testing, we found that Climbers could access the Final Leaderboard through My Events after a competition ended, but the Download Results option was missing.
+
+We identified this as a separate bug fix to allow Climbers to download the final competition results while making sure the existing Gym Admin download feature is not affected.
 
 ---
 
@@ -489,6 +543,8 @@ Some of the tasks we worked on include:
 - Improving mobile layouts
 - Adding scorecard attempt circles
 - Adding competition countdowns
+- Adding competition ranking downloads in PDF, CSV, and PNG formats
+- Adding calendar downloads and synchronization
 - Checking user roles and permissions
 - Fixing bugs
 - Reviewing the UI
