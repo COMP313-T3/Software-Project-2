@@ -33,6 +33,8 @@ For Iteration 2, we are mainly working on:
 - Mobile UI improvements
 - Live updates and reconnect handling
 - Onboarding tips and other UI improvements
+- Download Competition Ranking Results
+- Add My Events to Calendar
 
 Sprint 1 focused more on creating and setting up competitions and allowing Climbers to discover and register for events.
 
@@ -61,8 +63,10 @@ These are the User Stories included in our Iteration 2 work:
 | US-032 | Ranking and Leaderboard | Gabriel |
 | US-033 | Climber AI Route Assistant | Gabriel |
 | US-036 | Visitor Landing Page | Gabriel |
+| US-037 | Download Competition Ranking Results | Not specified |
+| US-038 | Add My Events to Calendar | Not specified |
 
-A total of **15 User Stories** are included in our Iteration 2 work.
+A total of **17 User Stories** are included in our Iteration 2 work.
 
 The onboarding tips are not counted as another User Story. We are treating them as an extra UI and user experience improvement.
 
@@ -117,6 +121,8 @@ Some of the main areas we have been working on are:
 - Live updates
 - UI changes
 - Bug fixes
+- Download Competition Ranking Results
+- Add My Events to Calendar
 
 We are also reviewing the features using the acceptance criteria and making changes when something does not work the way we expected.
 
@@ -270,6 +276,39 @@ While the competition is running, a countdown shows how much time is left before
 The system also gives warnings 15 minutes and 5 minutes before the competition ends.
 
 After the competition ends, the Climber can view the final leaderboard.
+
+---
+
+## Download Competition Ranking Results - US-037
+
+We added a feature that allows Gym Administrators to download the final competition rankings after a competition has ended.
+
+The Gym Admin can:
+
+- Download results from the Leaderboard or Competition History
+- Choose between PDF, CSV, and PNG formats
+- Select which divisions and information to include
+- Preview the results before downloading
+
+The PDF includes division rankings, the CSV includes one row per Climber, and the PNG shows the top three Climbers in each selected division.
+
+The results use the existing leaderboard rankings and do not include private account information.
+
+---
+
+## Add My Events to Calendar - US-038
+
+We also added a feature that allows Climbers to add their registered upcoming competitions to their personal calendar through My Events.
+
+The Climber can:
+
+- Add one competition or multiple competitions at once
+- Use Google Calendar, Apple Calendar, or Outlook
+- Download an iCalendar (.ics) file
+- Choose reminders before a competition starts
+- Use a private calendar link to keep their calendar updated
+
+This makes it easier for Climbers to keep track of their upcoming competitions and avoid missing events.
 
 ---
 
@@ -519,6 +558,12 @@ Our basic process is:
 
 We are still doing this as part of the current Iteration 2 work.
 
+### Download Results Access Fix
+
+During testing, we found that Climbers could open the Final Leaderboard through My Events after a competition ended, but the Download Results option was missing.
+
+We identified this as a separate bug fix to allow Climbers to download the final competition results while keeping the existing Gym Admin download functionality working.
+
 ---
 
 ## Task Breakdown and Assignments
@@ -540,6 +585,8 @@ Some of the tasks we worked on include:
 - Improving mobile layouts
 - Adding scorecard attempt circles
 - Adding competition countdowns
+- Adding competition ranking downloads
+- Adding calendar downloads and synchronization
 - Checking user roles and permissions
 - Fixing bugs
 - Reviewing the UI
